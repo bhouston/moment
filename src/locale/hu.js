@@ -14,6 +14,20 @@ const weekEndings = [
     'pénteken',
     'szombaton',
 ];
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures ss: implies(key === 'ss', result === String(number) + (isFuture || withoutSuffix ? ' másodperc' : ' másodperce'))
+ * @ensures mm: implies(key === 'mm', result === String(number) + (isFuture || withoutSuffix ? ' perc' : ' perce'))
+ * @ensures hh: implies(key === 'hh', result === String(number) + (isFuture || withoutSuffix ? ' óra' : ' órája'))
+ * @ensures dd: implies(key === 'dd', result === String(number) + (isFuture || withoutSuffix ? ' nap' : ' napja'))
+ * @ensures MM: implies(key === 'MM', result === String(number) + (isFuture || withoutSuffix ? ' hónap' : ' hónapja'))
+ * @ensures yy: implies(key === 'yy', result === String(number) + (isFuture || withoutSuffix ? ' év' : ' éve'))
+ */
 function translate(number, withoutSuffix, key, isFuture) {
     var num = number;
     switch (key) {
@@ -48,10 +62,29 @@ function translate(number, withoutSuffix, key, isFuture) {
     }
     return '';
 }
+/**
+ * @param {boolean} isFuture
+ * @param {int} day
+ * @returns {string}
+ * @requires 0 <= day && day <= 6
+ * @ensures past: result.startsWith('[múlt]') === !isFuture
+ * @ensures sunday: (day === 0) === result.includes('vasárnap')
+ * @ensures saturday: (day === 6) === result.includes('szombaton')
+ * @ensures time: result.endsWith('LT[-kor]')
+ */
 function week(isFuture, day) {
     return (isFuture ? '' : '[múlt] ') + '[' + weekEndings[day] + '] LT[-kor]';
 }
 
+/**
+ * @param {int} hours
+ * @param {int} minutes
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23 && 0 <= minutes && minutes <= 59
+ * @ensures beforeNoon: implies(hours < 12, result === (isLower ? 'de' : 'DE'))
+ * @ensures fromNoon: implies(hours >= 12, result === (isLower ? 'du' : 'DU'))
+ */
 function meridiem(hours, minutes, isLower) {
     if (hours < 12) {
         return isLower === true ? 'de' : 'DE';
@@ -60,6 +93,14 @@ function meridiem(hours, minutes, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'de', !result)
+ * @ensures implies(input === 'DE', !result)
+ * @ensures implies(input === 'du', result)
+ * @ensures implies(input === 'DU', result)
+ */
 function isPM(input) {
     return input.charAt(1).toLowerCase() === 'u';
 }

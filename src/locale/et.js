@@ -5,6 +5,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const relativeForms = {
         s: 'paar sekundit',
         ss: '%dsekundit',
@@ -18,6 +19,7 @@ const relativeForms = {
         y: 'üks aasta',
         yy: '%d aastat',
     },
+    /** @type {Record<string, string>} */
     caseForms = {
         s: 'mõne sekundi',
         ss: '%dsekundi',
@@ -31,6 +33,7 @@ const relativeForms = {
         y: 'ühe aasta',
         yy: '%d aasta',
     },
+    /** @type {Record<string, string>} */
     pastForms = {
         s: 'mõni sekund',
         ss: '%dsekundit',
@@ -45,6 +48,23 @@ const relativeForms = {
         yy: '%d aastat',
     };
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires key === 's' || key === 'm' || key === 'mm' || key === 'h' || key === 'hh' || key === 'd' || key === 'M' || key === 'MM' || key === 'y' || key === 'yy'
+ * @ensures h: implies(key === 'h' && withoutSuffix, result === 'üks tund')
+ * @ensures mm: implies(key === 'mm' && (!isFuture || withoutSuffix), result === String(number) + ' minutit')
+ * @ensures mmCase: implies(key === 'mm' && isFuture && !withoutSuffix, result === String(number) + ' minuti')
+ * @ensures hhCase: implies(key === 'hh' && isFuture && !withoutSuffix, result === String(number) + ' tunni')
+ * @ensures MM: implies(key === 'MM' && (!isFuture || withoutSuffix), result === String(number) + ' kuud')
+ * @ensures MMCase: implies(key === 'MM' && isFuture && !withoutSuffix, result === String(number) + ' kuu')
+ * @ensures yy: implies(key === 'yy' && (!isFuture || withoutSuffix), result === String(number) + ' aastat')
+ * @ensures yyCase: implies(key === 'yy' && isFuture && !withoutSuffix, result === String(number) + ' aasta')
+ */
 function processRelativeTime(number, withoutSuffix, key, isFuture) {
     var format = withoutSuffix
         ? relativeForms[key]

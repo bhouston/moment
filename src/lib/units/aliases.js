@@ -1,5 +1,6 @@
 import hasOwnProp from '../utils/has-own-prop';
 
+/** @type {Record<string, string>} */
 const aliases = {
     D: 'date',
     dates: 'date',
@@ -51,6 +52,12 @@ const aliases = {
     year: 'year',
 };
 
+/**
+ * @param {string} units
+ * @returns {string | undefined}
+ * @requires Object.hasOwn(aliases, units)
+ * @ensures day: implies(units === 'd', result === 'day')
+ */
 export function normalizeUnits(units) {
     return typeof units === 'string'
         ? aliases[units] || aliases[units.toLowerCase()]

@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const relativeTime = {
     ss: 'sekunde %d',
     m: 'dakika moja',
@@ -18,6 +19,19 @@ const relativeTime = {
     yy: 'miaka %d',
 };
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string | undefined}
+ * @requires 0 <= number
+ * @requires key === 'ss' || key === 'm' || key === 'mm' || key === 'h' || key === 'hh' || key === 'd' || key === 'dd' || key === 'M' || key === 'MM' || key === 'y' || key === 'yy'
+ * @ensures future: implies(key === 'dd' && (withoutSuffix || isFuture), result === 'siku ' + String(number))
+ * @ensures month: implies(key === 'M', result === (withoutSuffix || isFuture ? 'mwezi mmoja' : 'mwezi mmoja uliopita'))
+ * @ensures days: implies(key === 'dd' && !withoutSuffix && !isFuture, result === 'siku ' + String(number) + (number === 1 ? ' iliyopita' : ' zilizopita'))
+ * @ensures years: implies(key === 'yy' && !withoutSuffix && !isFuture, result === 'miaka ' + String(number) + ' iliyopita')
+ */
 function relativeTimeWithSuffix(number, withoutSuffix, key, isFuture) {
     var output = relativeTime[key].replace(/%d/i, String(number));
 
@@ -44,6 +58,12 @@ function relativeTimeWithSuffix(number, withoutSuffix, key, isFuture) {
     }
 }
 
+/**
+ * @param {string} output
+ * @returns {string}
+ * @ensures now: implies(output === 'hivi punde', result === 'tokea hivi punde')
+ * @ensures other: implies(output !== 'hivi punde', result === output)
+ */
 function past(output) {
     return output === 'hivi punde' ? 'tokea ' + output : output;
 }

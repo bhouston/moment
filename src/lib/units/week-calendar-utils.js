@@ -1,6 +1,15 @@
 import { daysInYear } from './year';
 import { createUTCDate } from '../create/date-from-array';
 
+/**
+ * @param {int} fwd
+ * @param {int} weekday
+ * @param {int} dow
+ * @returns {int}
+ * @requires -7 <= fwd && fwd <= 14 && 0 <= weekday && weekday <= 6 && 0 <= dow && dow <= 6
+ * @ensures sameWeek: result <= fwd - 1 && fwd - 1 < result + 7
+ * @ensures firstDay: (weekday - (fwd - 1 - result) + 7) % 7 === dow
+ */
 function startOfFirstWeek(fwd, weekday, dow) {
     // first-week day local weekday -- which local weekday is fwd
     var fwdlw = (7 + weekday - dow) % 7;
@@ -17,10 +26,27 @@ function firstWeekOffset(year, dow, doy) {
     return startOfFirstWeek(fwd, weekday, dow);
 }
 
+/**
+ * @param {int} week
+ * @param {int} localWeekday
+ * @param {int} weekOffset
+ * @returns {int}
+ * @requires Math.abs(week) <= 100000 && 0 <= localWeekday && localWeekday <= 6 && -7 <= weekOffset && weekOffset <= 7
+ * @ensures roundTrip: Math.floor((result - weekOffset - 1) / 7) + 1 === week
+ * @ensures weekday: result - (1 + weekOffset + 7 * (week - 1)) === localWeekday
+ */
 function dayOfYearInWeek(week, localWeekday, weekOffset) {
     return 1 + 7 * (week - 1) + localWeekday + weekOffset;
 }
 
+/**
+ * @param {int} dayOfYear
+ * @param {int} weekOffset
+ * @returns {int}
+ * @requires Math.abs(dayOfYear) <= 100000 && -7 <= weekOffset && weekOffset <= 7
+ * @ensures firstWeek: implies(dayOfYear === weekOffset + 1, result === 1)
+ * @ensures contains: 7 * (result - 1) <= dayOfYear - weekOffset - 1 && dayOfYear - weekOffset - 1 < 7 * result
+ */
 function weekNumber(dayOfYear, weekOffset) {
     return Math.floor((dayOfYear - weekOffset - 1) / 7) + 1;
 }

@@ -4,6 +4,18 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures known: result === 'రాత్రి' || result === 'ఉదయం' || result === 'మధ్యాహ్నం' || result === 'సాయంత్రం'
+ * @ensures implies(result === 'రాత్రి', (hour < 4 || hour >= 16))
+ * @ensures implies(result === 'ఉదయం', hour < 12)
+ * @ensures implies(result === 'మధ్యాహ్నం', (hour >= 10 && hour < 22))
+ * @ensures implies(result === 'సాయంత్రం', hour >= 12)
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 4) {
         return 'రాత్రి';
@@ -18,6 +30,18 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {int} hour
+ * @param {string} meridiem
+ * @returns {int | undefined}
+ * @requires 1 <= hour && hour <= 12
+ * @requires meridiem === 'రాత్రి' || meridiem === 'ఉదయం' || meridiem === 'మధ్యాహ్నం' || meridiem === 'సాయంత్రం'
+ * @ensures sameHour: result !== undefined && 0 <= result && result <= 23 && result % 12 === hour % 12
+ * @ensures implies(meridiem === 'రాత్రి' && ((hour % 12 >= 0 && hour % 12 <= 3) || (hour % 12 >= 8 && hour % 12 <= 11)), result !== undefined && ((result >= 0 && result <= 3) || (result >= 20 && result <= 23)))
+ * @ensures implies(meridiem === 'ఉదయం' && ((hour % 12 >= 4 && hour % 12 <= 9)), result !== undefined && ((result >= 4 && result <= 9)))
+ * @ensures implies(meridiem === 'మధ్యాహ్నం' && ((hour % 12 >= 0 && hour % 12 <= 4) || (hour % 12 >= 10 && hour % 12 <= 11)), result !== undefined && ((result >= 10 && result <= 16)))
+ * @ensures implies(meridiem === 'సాయంత్రం' && ((hour % 12 >= 5 && hour % 12 <= 7)), result !== undefined && ((result >= 17 && result <= 19)))
+ */
 function meridiemHour(hour, meridiem) {
     if (hour === 12) {
         hour = 0;

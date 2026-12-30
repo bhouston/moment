@@ -12,6 +12,14 @@ import {
 } from '../units/constants';
 import getParsingFlags from '../create/parsing-flags';
 
+/**
+ * @param {readonly int[]} a
+ * @returns {int}
+ * @requires a.length === 7 && Math.abs(a[0]) <= 1000000
+ * @ensures month: (result === MONTH) === (a[1] < 0 || a[1] > 11)
+ * @ensures hour: implies(result === -1, a[3] >= 0 && a[3] <= 24 && a[4] >= 0 && a[4] <= 59 && a[5] >= 0 && a[5] <= 59)
+ * @ensures midnight: implies(result === -1 && a[3] === 24, a[4] === 0 && a[5] === 0 && a[6] === 0)
+ */
 function firstOverflow(a) {
     return a[MONTH] < 0 || a[MONTH] > 11
         ? MONTH

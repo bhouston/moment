@@ -101,6 +101,13 @@ function parseWeekday(input, locale) {
     return null;
 }
 
+/**
+ * @param {number} weekday
+ * @returns {number}
+ * @requires Number.isInteger(weekday) && 0 <= weekday && weekday <= 6
+ * @ensures range: 1 <= result && result <= 7
+ * @ensures sunday: (result === 7) === (weekday === 0)
+ */
 function isoWeekdayOf(weekday) {
     return weekday % 7 || 7;
 }
@@ -340,6 +347,15 @@ export function getSetDayOfWeek(input) {
     }
 }
 
+/**
+ * @param {int} day
+ * @param {int} dow
+ * @returns {int}
+ * @requires 0 <= day && day <= 6 && 0 <= dow && dow <= 6
+ * @ensures range: 0 <= result && result <= 6
+ * @ensures start: (result === 0) === (day === dow)
+ * @ensures steps: (dow + result) % 7 === day
+ */
 function daysSinceWeekStart(day, dow) {
     return (day + 7 - dow) % 7;
 }
@@ -352,6 +368,13 @@ export function getSetLocaleDayOfWeek(input) {
     return input == null ? weekday : this.add(input - weekday, 'd');
 }
 
+/**
+ * @param {int} day
+ * @param {int} isoWeekday
+ * @returns {int}
+ * @requires 0 <= day && day <= 6 && 1 <= isoWeekday && isoWeekday <= 7
+ * @ensures reached: (day === 0 ? 7 : day) + (result - day) === isoWeekday
+ */
 function dayInIsoWeek(day, isoWeekday) {
     return day % 7 ? isoWeekday : isoWeekday - 7;
 }
@@ -433,6 +456,13 @@ export function weekdaysMinRegex(isStrict) {
     }
 }
 
+/**
+ * @param {string} a
+ * @param {string} b
+ * @returns {int}
+ * @ensures (result < 0) === (a.length > b.length)
+ * @ensures (result > 0) === (a.length < b.length)
+ */
 function cmpLenRev(a, b) {
     return b.length - a.length;
 }

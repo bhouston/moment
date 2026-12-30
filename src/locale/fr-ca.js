@@ -4,6 +4,14 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures first: implies(number === 1, result === String(number) + (period === 'w' || period === 'W' ? 're' : 'er'))
+ * @ensures later: implies(number !== 1, result === String(number) + 'e')
+ */
 function ordinal(number, period) {
     switch (period) {
         // Words with masculine grammatical gender: mois, trimestre, jour

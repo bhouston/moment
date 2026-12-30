@@ -54,12 +54,24 @@ export function bubble() {
     return this;
 }
 
+/**
+ * @param {number} days
+ * @returns {number}
+ * @requires 0 <= days && days <= 1000000000
+ * @ensures implies(days === 146097, result === 4800)
+ */
 export function daysToMonths(days) {
     // 400 years have 146097 days (taking into account leap year rules)
     // 400 years have 12 months === 4800
     return (days * 4800) / 146097;
 }
 
+/**
+ * @param {number} months
+ * @returns {number}
+ * @requires 0 <= months && months <= 10000000
+ * @ensures implies(months === 4800, result === 146097)
+ */
 export function monthsToDays(months) {
     // the reverse of daysToMonths
     return (months * 146097) / 4800;

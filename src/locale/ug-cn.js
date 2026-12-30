@@ -4,6 +4,20 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures known: result === 'يېرىم كېچە' || result === 'سەھەر' || result === 'چۈشتىن بۇرۇن' || result === 'چۈش' || result === 'چۈشتىن كېيىن' || result === 'كەچ'
+ * @ensures implies(result === 'يېرىم كېچە', hour < 12)
+ * @ensures implies(result === 'سەھەر', hour < 12)
+ * @ensures implies(result === 'چۈشتىن بۇرۇن', hour < 12)
+ * @ensures implies(result === 'چۈش', (hour >= 11 && hour < 23))
+ * @ensures implies(result === 'چۈشتىن كېيىن', hour >= 12)
+ * @ensures implies(result === 'كەچ', hour >= 12)
+ */
 function meridiem(hour, minute, isLower) {
     var hm = hour * 100 + minute;
     if (hm < 600) {
@@ -21,6 +35,20 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {int} hour
+ * @param {string} meridiem
+ * @returns {int | undefined}
+ * @requires 1 <= hour && hour <= 12
+ * @requires meridiem === 'يېرىم كېچە' || meridiem === 'سەھەر' || meridiem === 'چۈشتىن بۇرۇن' || meridiem === 'چۈش' || meridiem === 'چۈشتىن كېيىن' || meridiem === 'كەچ'
+ * @ensures sameHour: result !== undefined && 0 <= result && result <= 23 && result % 12 === hour % 12
+ * @ensures implies(meridiem === 'يېرىم كېچە' && ((hour % 12 >= 0 && hour % 12 <= 5)), result !== undefined && ((result >= 0 && result <= 5)))
+ * @ensures implies(meridiem === 'سەھەر' && ((hour % 12 >= 6 && hour % 12 <= 8)), result !== undefined && ((result >= 6 && result <= 8)))
+ * @ensures implies(meridiem === 'چۈشتىن بۇرۇن' && ((hour % 12 >= 9 && hour % 12 <= 11)), result !== undefined && ((result >= 9 && result <= 11)))
+ * @ensures implies(meridiem === 'چۈش' && (hour % 12 === 0 || hour % 12 === 11), result !== undefined && ((result >= 11 && result <= 12)))
+ * @ensures implies(meridiem === 'چۈشتىن كېيىن' && ((hour % 12 >= 0 && hour % 12 <= 5)), result !== undefined && ((result >= 12 && result <= 17)))
+ * @ensures implies(meridiem === 'كەچ' && ((hour % 12 >= 6 && hour % 12 <= 11)), result !== undefined && ((result >= 18 && result <= 23)))
+ */
 function meridiemHour(hour, meridiem) {
     if (hour === 12) {
         hour = 0;
@@ -38,14 +66,32 @@ function meridiemHour(hour, meridiem) {
     }
 }
 
+/**
+ * @param {string} string
+ * @returns {string}
+ * @ensures !result.includes(',') && result.length === string.length
+ */
 function postformat(string) {
     return string.replace(/,/g, '،');
 }
 
+/**
+ * @param {string} string
+ * @returns {string}
+ * @ensures !result.includes('،') && result.length === string.length
+ */
 function preparse(string) {
     return string.replace(/،/g, ',');
 }
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures day: implies(period === 'd' || period === 'D' || period === 'DDD', result === String(number) + '-كۈنى')
+ * @ensures week: implies(period === 'w' || period === 'W', result === String(number) + '-ھەپتە')
+ */
 function ordinal(number, period) {
     switch (period) {
         case 'd':

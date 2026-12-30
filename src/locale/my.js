@@ -6,6 +6,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const symbolMap = {
         1: '၁',
         2: '၂',
@@ -18,6 +19,7 @@ const symbolMap = {
         9: '၉',
         0: '၀',
     },
+    /** @type {Record<string, string>} */
     numberMap = {
         '၁': '1',
         '၂': '2',
@@ -31,10 +33,22 @@ const symbolMap = {
         '၀': '0',
     };
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '၀' || match === '၁' || match === '၂' || match === '၃' || match === '၄' || match === '၅' || match === '၆' || match === '၇' || match === '၈' || match === '၉'
+ * @ensures roundTrip: symbolMap[result] === match
+ */
 function toAsciiDigit(match) {
     return numberMap[match];
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '0' || match === '1' || match === '2' || match === '3' || match === '4' || match === '5' || match === '6' || match === '7' || match === '8' || match === '9'
+ * @ensures roundTrip: numberMap[result] === match
+ */
 function toLocalDigit(match) {
     return symbolMap[match];
 }

@@ -23,6 +23,7 @@ var monthsParse = [
     monthsRegex =
         /^(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jan\.?|Feb\.?|Mär\.?|Apr\.?|Jun\.?|Jul\.?|Aug\.?|Sep\.?|Okt\.?|Nov\.?|Dez\.?)/i;
 
+/** @type {Record<string, string>} */
 const relativeForms = {
         m: 'eine Minute',
         h: 'eine Stunde',
@@ -34,6 +35,7 @@ const relativeForms = {
         y: 'ein Jahr',
         yy: '%d Jahre',
     },
+    /** @type {Record<string, string>} */
     caseForms = {
         m: 'einer Minute',
         h: 'einer Stunde',
@@ -46,6 +48,21 @@ const relativeForms = {
         yy: '%d Jahren',
     };
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires key === 'm' || key === 'h' || key === 'd' || key === 'dd' || key === 'w' || key === 'M' || key === 'MM' || key === 'y' || key === 'yy'
+ * @ensures d: implies(key === 'd', result === (withoutSuffix ? 'ein Tag' : 'einem Tag'))
+ * @ensures w: implies(key === 'w', result === (withoutSuffix ? 'eine Woche' : 'einer Woche'))
+ * @ensures dd: implies(key === 'dd' && withoutSuffix, result === String(number) + ' Tage')
+ * @ensures MM: implies(key === 'MM' && withoutSuffix, result === String(number) + ' Monate')
+ * @ensures MMCase: implies(key === 'MM' && !withoutSuffix, result === String(number) + ' Monaten')
+ * @ensures yyCase: implies(key === 'yy' && !withoutSuffix, result === String(number) + ' Jahren')
+ */
 function processRelativeTime(number, withoutSuffix, key, isFuture) {
     var format = withoutSuffix ? relativeForms[key] : caseForms[key];
 

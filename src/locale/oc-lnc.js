@@ -4,6 +4,14 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures week: implies(period === 'w' || period === 'W', result === String(number) + 'a')
+ * @ensures other: implies(period !== 'w' && period !== 'W', result === String(number) + (number === 1 || number === 3 ? 'r' : number === 2 ? 'n' : number === 4 ? 't' : 'è'))
+ */
 function ordinal(number, period) {
     var output =
         number === 1

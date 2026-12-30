@@ -46,6 +46,15 @@ export function get(mom, unit) {
     }
 }
 
+/**
+ * @param {int} year
+ * @param {int} month
+ * @param {int} date
+ * @returns {int}
+ * @requires 0 <= month && month <= 11 && 1 <= date && date <= 31 && (month !== 1 || date <= 29)
+ * @ensures exists: implies(month === 1, result <= (year % 400 === 0 || (year % 4 === 0 && year % 100 !== 0) ? 29 : 28))
+ * @ensures kept: implies(month !== 1 || date <= 28, result === date)
+ */
 function dayInYear(year, month, date) {
     return date === 29 && month === 1 && !isLeapYear(year) ? 28 : date;
 }

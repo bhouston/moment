@@ -5,6 +5,15 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures first: implies(number === 1, result === '1af')
+ * @ensures second: implies(number === 2, result === '2il')
+ * @ensures welsh: implies(number > 0, result === String(number) + 'fed' || result === String(number) + 'ain' || result === String(number) + 'af' || result === String(number) + 'il' || result === String(number) + 'ydd' || result === String(number) + 'ed' || result === String(number) + 'eg')
+ * @ensures tens: implies(number === 40 || number === 60 || number === 80 || number === 100, result === String(number) + 'fed')
+ */
 function ordinal(number) {
     const lookup = [
         '',

@@ -45,6 +45,7 @@ var extendedIsoRegex =
     rfc2822 =
         /^(?:(Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s)?(\d{1,2})\s(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s(\d{2,4})\s(\d\d):(\d\d)(?::(\d\d))?\s(?:(UT|GMT|[ECMP][SD]T)|([Zz])|([+-]\d{4}))$/;
 
+/** @type {Record<string, number>} */
 const obsOffsets = {
     UT: 0,
     GMT: 0,
@@ -143,6 +144,14 @@ function untruncateYear(yearStr) {
     return fullYear(parseInt(yearStr, 10));
 }
 
+/**
+ * @param {int} year
+ * @returns {int}
+ * @requires 0 <= year && year <= 9999
+ * @ensures recent: implies(year <= 49, result === year + 2000)
+ * @ensures lastCentury: implies(year >= 50 && year <= 999, result === year + 1900)
+ * @ensures full: implies(year >= 1000, result === year)
+ */
 function fullYear(year) {
     if (year <= 49) {
         return 2000 + year;
@@ -179,12 +188,29 @@ function checkWeekday(weekdayStr, parsedInput, config) {
     return true;
 }
 
+/**
+ * @param {int} hm
+ * @returns {int}
+ * @requires Math.abs(hm) <= 9999
+ * @ensures east: implies(hm >= 0, result === 60 * Math.floor(hm / 100) + hm % 100)
+ * @ensures west: implies(hm < 0, result === -(60 * Math.floor(-hm / 100) + -hm % 100))
+ */
 function minutesOfHhmm(hm) {
     var m = hm % 100,
         h = Math.trunc(hm / 100);
     return h * 60 + m;
 }
 
+/**
+ * @param {string} obsOffset
+ * @param {string} militaryOffset
+ * @param {string} numOffset
+ * @returns {number}
+ * @requires obsOffset === '' ? militaryOffset !== '' : Object.hasOwn(obsOffsets, obsOffset)
+ * @ensures universal: implies(obsOffset === 'GMT' || obsOffset === 'UT', result === 0)
+ * @ensures named: implies(obsOffset === 'EST', result === -300)
+ * @ensures military: implies(obsOffset === '' && militaryOffset === 'Z', result === 0)
+ */
 function calculateOffset(obsOffset, militaryOffset, numOffset) {
     if (obsOffset) {
         return obsOffsets[obsOffset];

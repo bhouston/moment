@@ -109,6 +109,16 @@ export function configFromStringAndFormat(config) {
     checkOverflow(config);
 }
 
+/**
+ * @param {int} hour
+ * @param {boolean} isPm
+ * @returns {int}
+ * @requires 0 <= hour && hour <= 23
+ * @ensures range: 0 <= result && result <= 23
+ * @ensures sameHour: result % 12 === hour % 12
+ * @ensures afternoon: implies(isPm, result >= 12)
+ * @ensures morning: implies(!isPm && hour <= 12, result < 12)
+ */
 function hourOf24(hour, isPm) {
     if (isPm && hour < 12) {
         hour += 12;

@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const suffixes = {
     0: '-ші',
     1: '-ші',
@@ -27,6 +28,23 @@ const suffixes = {
     100: '-ші',
 };
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires number <= 100 || number % 10 !== 0 || number % 100 === 0
+ * @ensures implies(number > 0 && number % 100 === 0, result === String(number) + '-ші')
+ * @ensures implies(number > 0 && number % 100 === 10, result === String(number) + '-шы')
+ * @ensures implies(number > 0 && number % 100 === 20, result === String(number) + '-шы')
+ * @ensures implies(number > 0 && number % 100 === 30, result === String(number) + '-шы')
+ * @ensures implies(number > 0 && number % 100 === 40, result === String(number) + '-шы')
+ * @ensures implies(number > 0 && number % 100 === 50, result === String(number) + '-ші')
+ * @ensures implies(number > 0 && number % 100 === 60, result === String(number) + '-шы')
+ * @ensures implies(number > 0 && number % 100 === 70, result === String(number) + '-ші')
+ * @ensures implies(number > 0 && number % 100 === 80, result === String(number) + '-ші')
+ * @ensures implies(number > 0 && number % 100 === 90, result === String(number) + '-шы')
+ * @ensures known: result === String(number) + '-ші' || result === String(number) + '-ші' || result === String(number) + '-шы'
+ */
 function ordinal(number) {
     var a = number % 10,
         b = number >= 100 ? 100 : -1;

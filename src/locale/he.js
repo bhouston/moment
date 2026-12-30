@@ -6,6 +6,15 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === 'לפנות בוקר' || result === 'בבוקר' || result === 'לפנה"צ' || result === 'לפני הצהריים')
+ * @ensures fromNoon: implies(hour >= 12, result === 'אחה"צ' || result === 'אחרי הצהריים' || result === 'בערב')
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 5) {
         return 'לפנות בוקר';
@@ -20,10 +29,28 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'לפנות בוקר', !result)
+ * @ensures implies(input === 'בבוקר', !result)
+ * @ensures implies(input === 'לפנה"צ', !result)
+ * @ensures implies(input === 'לפני הצהריים', !result)
+ * @ensures implies(input === 'אחה"צ', result)
+ * @ensures implies(input === 'אחרי הצהריים', result)
+ * @ensures implies(input === 'בערב', result)
+ */
 function isPM(input) {
     return /^(אחה"צ|אחרי הצהריים|בערב)$/.test(input);
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures dual: (result === 'שעתיים') === (number === 2)
+ * @ensures counted: implies(number !== 2, result.startsWith(String(number) + ' '))
+ */
 function hoursInWords(number) {
     if (number === 2) {
         return 'שעתיים';
@@ -31,6 +58,13 @@ function hoursInWords(number) {
     return number + ' שעות';
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures dual: (result === 'יומיים') === (number === 2)
+ * @ensures counted: implies(number !== 2, result.startsWith(String(number) + ' '))
+ */
 function daysInWords(number) {
     if (number === 2) {
         return 'יומיים';
@@ -38,6 +72,13 @@ function daysInWords(number) {
     return number + ' ימים';
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures dual: (result === 'חודשיים') === (number === 2)
+ * @ensures counted: implies(number !== 2, result.startsWith(String(number) + ' '))
+ */
 function monthsInWords(number) {
     if (number === 2) {
         return 'חודשיים';
@@ -45,6 +86,14 @@ function monthsInWords(number) {
     return number + ' חודשים';
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures dual: (result === 'שנתיים') === (number === 2)
+ * @ensures counted: implies(number !== 2, result.startsWith(String(number) + ' '))
+ * @ensures tens: implies(number % 10 === 0 && number > 10, result === String(number) + ' שנה')
+ */
 function yearsInWords(number) {
     if (number === 2) {
         return 'שנתיים';

@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const suffixes = {
     0: '-ум',
     1: '-ум',
@@ -29,6 +30,18 @@ const suffixes = {
     100: '-ум',
 };
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures known: result === 'шаб' || result === 'субҳ' || result === 'рӯз' || result === 'бегоҳ'
+ * @ensures implies(result === 'шаб', (hour < 4 || hour >= 16))
+ * @ensures implies(result === 'субҳ', hour < 12)
+ * @ensures implies(result === 'рӯз', (hour >= 11 && hour < 23))
+ * @ensures implies(result === 'бегоҳ', hour >= 12)
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 4) {
         return 'шаб';
@@ -43,6 +56,18 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {int} hour
+ * @param {string} meridiem
+ * @returns {int | undefined}
+ * @requires 1 <= hour && hour <= 12
+ * @requires meridiem === 'шаб' || meridiem === 'субҳ' || meridiem === 'рӯз' || meridiem === 'бегоҳ'
+ * @ensures sameHour: result !== undefined && 0 <= result && result <= 23 && result % 12 === hour % 12
+ * @ensures implies(meridiem === 'шаб' && ((hour % 12 >= 0 && hour % 12 <= 3) || (hour % 12 >= 7 && hour % 12 <= 11)), result !== undefined && ((result >= 0 && result <= 3) || (result >= 19 && result <= 23)))
+ * @ensures implies(meridiem === 'субҳ' && ((hour % 12 >= 4 && hour % 12 <= 10)), result !== undefined && ((result >= 4 && result <= 10)))
+ * @ensures implies(meridiem === 'рӯз' && ((hour % 12 >= 0 && hour % 12 <= 3) || hour % 12 === 11), result !== undefined && ((result >= 11 && result <= 15)))
+ * @ensures implies(meridiem === 'бегоҳ' && ((hour % 12 >= 4 && hour % 12 <= 6)), result !== undefined && ((result >= 16 && result <= 18)))
+ */
 function meridiemHour(hour, meridiem) {
     if (hour === 12) {
         hour = 0;
@@ -58,6 +83,20 @@ function meridiemHour(hour, meridiem) {
     }
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires number <= 100 || (number % 100 !== 12 && number % 100 !== 13 && number % 100 !== 30)
+ * @ensures implies(number > 0 && number % 100 === 0, result === String(number) + '-ум')
+ * @ensures implies(number > 0 && number % 100 === 10, result === String(number) + '-ум')
+ * @ensures implies(number > 0 && number % 100 === 12, result === String(number) + '-ум')
+ * @ensures implies(number > 0 && number % 100 === 13, result === String(number) + '-ум')
+ * @ensures implies(number > 0 && number % 100 === 20, result === String(number) + '-ум')
+ * @ensures implies(number > 0 && number % 100 === 30, result === String(number) + '-юм')
+ * @ensures implies(number > 0 && number % 100 === 40, result === String(number) + '-ум')
+ * @ensures known: result === String(number) + '-ум' || result === String(number) + '-ум' || result === String(number) + '-юм'
+ */
 function ordinal(number) {
     var a = number % 10,
         b = number >= 100 ? 100 : -1;

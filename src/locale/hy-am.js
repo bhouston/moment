@@ -4,6 +4,13 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hour
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23
+ * @ensures beforeNoon: implies(hour < 12, result === 'գիշերվա' || result === 'առավոտվա')
+ * @ensures fromNoon: implies(hour >= 12, result === 'ցերեկվա' || result === 'երեկոյան')
+ */
 function meridiem(hour) {
     if (hour < 4) {
         return 'գիշերվա';
@@ -16,10 +23,26 @@ function meridiem(hour) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'գիշերվա', !result)
+ * @ensures implies(input === 'առավոտվա', !result)
+ * @ensures implies(input === 'ցերեկվա', result)
+ * @ensures implies(input === 'երեկոյան', result)
+ */
 function isPM(input) {
     return /^(ցերեկվա|երեկոյան)$/.test(input);
 }
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures day: implies(period === 'DDD' || period === 'w' || period === 'W', result === String(number) + (number === 1 ? '-ին' : '-րդ'))
+ * @ensures date: implies(period === 'D', result === number)
+ */
 function ordinal(number, period) {
     switch (period) {
         case 'DDD':
@@ -35,10 +58,20 @@ function ordinal(number, period) {
     }
 }
 
+/**
+ * @returns {string}
+ * @ensures time: result.includes('dddd') && result.endsWith('LT')
+ * @ensures past: result.includes('անցած') === false
+ */
 function nextWeek() {
     return 'dddd [օրը ժամը] LT';
 }
 
+/**
+ * @returns {string}
+ * @ensures time: result.includes('dddd') && result.endsWith('LT')
+ * @ensures past: result.includes('անցած') === true
+ */
 function lastWeek() {
     return '[անցած] dddd [օրը ժամը] LT';
 }

@@ -4,14 +4,33 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hours
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures beforeNoon: implies(hours < 12, result === 'ጥዋት')
+ * @ensures fromNoon: implies(hours >= 12, result === 'ከሰዓት')
+ */
 function meridiem(hours) {
     return hours < 12 ? 'ጥዋት' : 'ከሰዓት';
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'ጥዋት', !result)
+ * @ensures implies(input === 'ከሰዓት', result)
+ */
 function isPM(input) {
     return input === 'ከሰዓት';
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures suffix: result === String(number) + 'ኛ'
+ */
 function ordinal(number) {
     return number + 'ኛ';
 }

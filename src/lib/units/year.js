@@ -54,6 +54,11 @@ addParseToken('Y', function (input, array) {
 
 // HELPERS
 
+/**
+ * @param {int} year
+ * @returns {int}
+ * @ensures result === (year % 400 === 0 || (year % 4 === 0 && year % 100 !== 0) ? 366 : 365)
+ */
 export function daysInYear(year) {
     return isLeapYear(year) ? 366 : 365;
 }
@@ -62,6 +67,13 @@ export { isLeapYear };
 
 // HOOKS
 
+/**
+ * @param {int} digits
+ * @returns {int}
+ * @requires 0 <= digits && digits <= 99
+ * @ensures window: 1969 <= result && result <= 2068
+ * @ensures digits: result % 100 === digits
+ */
 function yearFromTwoDigits(digits) {
     return digits + (digits > 68 ? 1900 : 2000);
 }

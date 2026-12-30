@@ -4,6 +4,12 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} number
+ * @returns {number}
+ * @requires 0 <= number
+ * @ensures noMarker: result === number
+ */
 function ordinal(number) {
     return number;
 }

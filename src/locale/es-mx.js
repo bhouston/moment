@@ -26,6 +26,13 @@ var monthsShortDot =
     monthsRegex =
         /^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|ene\.?|feb\.?|mar\.?|abr\.?|may\.?|jun\.?|jul\.?|ago\.?|sep\.?|oct\.?|nov\.?|dic\.?)/i;
 
+/**
+ * @param {int} hours
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures one: (result === '') === (hours === 1)
+ * @ensures known: result === '' || result === 's'
+ */
 function articleEnding(hours) {
     return hours !== 1 ? 's' : '';
 }

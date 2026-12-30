@@ -6,6 +6,16 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string | undefined}
+ * @ensures minute: implies(key === 'm', result !== undefined)
+ * @ensures plain: implies(key === 'm' && withoutSuffix, result === 'jedna minuta')
+ * @ensures future: implies(key === 'm' && !withoutSuffix, result === (isFuture ? 'jednu minutu' : 'jedne minute'))
+ */
 function processRelativeTime(number, withoutSuffix, key, isFuture) {
     switch (key) {
         case 'm':
@@ -17,6 +27,20 @@ function processRelativeTime(number, withoutSuffix, key, isFuture) {
     }
 }
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @returns {string | undefined}
+ * @requires 0 <= number
+ * @requires number <= 20
+ * @ensures ss: implies(key === 'ss', result === String(number) + ' ' + (number % 10 === 1 && number % 100 !== 11 ? 'sekunda' : number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14) ? 'sekunde' : 'sekundi'))
+ * @ensures mm: implies(key === 'mm', result === String(number) + ' ' + (number % 10 === 1 && number % 100 !== 11 ? 'minuta' : number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14) ? 'minute' : 'minuta'))
+ * @ensures hh: implies(key === 'hh', result === String(number) + ' ' + (number % 10 === 1 && number % 100 !== 11 ? 'sat' : number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14) ? 'sata' : 'sati'))
+ * @ensures dd: implies(key === 'dd', result === String(number) + ' ' + (number % 10 === 1 && number % 100 !== 11 ? 'dan' : number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14) ? 'dana' : 'dana'))
+ * @ensures MM: implies(key === 'MM', result === String(number) + ' ' + (number % 10 === 1 && number % 100 !== 11 ? 'mjesec' : number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14) ? 'mjeseca' : 'mjeseci'))
+ * @ensures yy: implies(key === 'yy', result === String(number) + ' ' + (number % 10 === 1 && number % 100 !== 11 ? 'godina' : number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14) ? 'godine' : 'godina'))
+ */
 function translate(number, withoutSuffix, key) {
     var result = number + ' ';
     switch (key) {
@@ -77,6 +101,15 @@ function translate(number, withoutSuffix, key) {
     }
 }
 
+/**
+ * @param {int} day
+ * @returns {string | undefined}
+ * @requires 0 <= day && day <= 6
+ * @ensures sunday: (day === 0) === (result !== undefined && result.includes('nedjelju'))
+ * @ensures wednesday: (day === 3) === (result !== undefined && result.includes('srijedu'))
+ * @ensures saturday: (day === 6) === (result !== undefined && result.includes('subotu'))
+ * @ensures time: result !== undefined && result.endsWith('LT')
+ */
 function nextWeekFormat(day) {
     switch (day) {
         case 0:
@@ -93,6 +126,15 @@ function nextWeekFormat(day) {
     }
 }
 
+/**
+ * @param {int} day
+ * @returns {string | undefined}
+ * @requires 0 <= day && day <= 6
+ * @ensures masculine: (day === 1 || day === 2 || day === 4 || day === 5) === (result !== undefined && result.includes('prošli]'))
+ * @ensures feminine: (day === 0 || day === 3) === (result !== undefined && result.includes('prošlu'))
+ * @ensures saturday: (day === 6) === (result !== undefined && result.includes('subote'))
+ * @ensures time: result !== undefined && result.endsWith('LT')
+ */
 function lastWeekFormat(day) {
     switch (day) {
         case 0:

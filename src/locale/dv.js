@@ -28,6 +28,15 @@ var months = [
         'ހޮނިހިރު',
     ];
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === 'މކ')
+ * @ensures fromNoon: implies(hour >= 12, result === 'މފ')
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 12) {
         return 'މކ';
@@ -36,14 +45,30 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'މކ', !result)
+ * @ensures implies(input === 'މފ', result)
+ */
 function isPM(input) {
     return 'މފ' === input;
 }
 
+/**
+ * @param {string} string
+ * @returns {string}
+ * @ensures !result.includes(',') && result.length === string.length
+ */
 function postformat(string) {
     return string.replace(/,/g, '،');
 }
 
+/**
+ * @param {string} string
+ * @returns {string}
+ * @ensures !result.includes('،') && result.length === string.length
+ */
 function preparse(string) {
     return string.replace(/،/g, ',');
 }

@@ -4,6 +4,12 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} n
+ * @returns {boolean}
+ * @requires 0 <= n
+ * @ensures singular: result === !(n % 10 === 1 && n % 100 !== 11)
+ */
 function plural(n) {
     if (n % 100 === 11) {
         return true;
@@ -12,6 +18,20 @@ function plural(n) {
     }
     return true;
 }
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string | undefined}
+ * @requires 0 <= number
+ * @ensures ss: implies(key === 'ss', result === String(number) + (number % 10 === 1 && number % 100 !== 11 ? ' sekúnda' : withoutSuffix || isFuture ? ' sekúndur' : ' sekúndum'))
+ * @ensures hh: implies(key === 'hh', result === String(number) + (number % 10 === 1 && number % 100 !== 11 ? ' klukkustund' : withoutSuffix || isFuture ? ' klukkustundir' : ' klukkustundum'))
+ * @ensures mm: implies(key === 'mm' && withoutSuffix, result === String(number) + (number % 10 === 1 && number % 100 !== 11 ? ' mínúta' : ' mínútur'))
+ * @ensures dd: implies(key === 'dd' && withoutSuffix, result === String(number) + (number % 10 === 1 && number % 100 !== 11 ? ' dagur' : ' dagar'))
+ * @ensures MM: implies(key === 'MM' && withoutSuffix, result === String(number) + (number % 10 === 1 && number % 100 !== 11 ? ' mánuður' : ' mánuðir'))
+ * @ensures yy: implies(key === 'yy' && withoutSuffix, result === String(number) + ' ár')
+ */
 function translate(number, withoutSuffix, key, isFuture) {
     var result = number + ' ';
     switch (key) {

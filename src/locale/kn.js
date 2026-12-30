@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const symbolMap = {
         1: '೧',
         2: '೨',
@@ -16,6 +17,7 @@ const symbolMap = {
         9: '೯',
         0: '೦',
     },
+    /** @type {Record<string, string>} */
     numberMap = {
         '೧': '1',
         '೨': '2',
@@ -29,6 +31,18 @@ const symbolMap = {
         '೦': '0',
     };
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures known: result === 'ರಾತ್ರಿ' || result === 'ಬೆಳಿಗ್ಗೆ' || result === 'ಮಧ್ಯಾಹ್ನ' || result === 'ಸಂಜೆ'
+ * @ensures implies(result === 'ರಾತ್ರಿ', (hour < 4 || hour >= 16))
+ * @ensures implies(result === 'ಬೆಳಿಗ್ಗೆ', hour < 12)
+ * @ensures implies(result === 'ಮಧ್ಯಾಹ್ನ', (hour >= 10 && hour < 22))
+ * @ensures implies(result === 'ಸಂಜೆ', hour >= 12)
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 4) {
         return 'ರಾತ್ರಿ';
@@ -43,6 +57,18 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {int} hour
+ * @param {string} meridiem
+ * @returns {int | undefined}
+ * @requires 1 <= hour && hour <= 12
+ * @requires meridiem === 'ರಾತ್ರಿ' || meridiem === 'ಬೆಳಿಗ್ಗೆ' || meridiem === 'ಮಧ್ಯಾಹ್ನ' || meridiem === 'ಸಂಜೆ'
+ * @ensures sameHour: result !== undefined && 0 <= result && result <= 23 && result % 12 === hour % 12
+ * @ensures implies(meridiem === 'ರಾತ್ರಿ' && ((hour % 12 >= 0 && hour % 12 <= 3) || (hour % 12 >= 8 && hour % 12 <= 11)), result !== undefined && ((result >= 0 && result <= 3) || (result >= 20 && result <= 23)))
+ * @ensures implies(meridiem === 'ಬೆಳಿಗ್ಗೆ' && ((hour % 12 >= 4 && hour % 12 <= 9)), result !== undefined && ((result >= 4 && result <= 9)))
+ * @ensures implies(meridiem === 'ಮಧ್ಯಾಹ್ನ' && ((hour % 12 >= 0 && hour % 12 <= 4) || (hour % 12 >= 10 && hour % 12 <= 11)), result !== undefined && ((result >= 10 && result <= 16)))
+ * @ensures implies(meridiem === 'ಸಂಜೆ' && ((hour % 12 >= 5 && hour % 12 <= 7)), result !== undefined && ((result >= 17 && result <= 19)))
+ */
 function meridiemHour(hour, meridiem) {
     if (hour === 12) {
         hour = 0;
@@ -58,14 +84,32 @@ function meridiemHour(hour, meridiem) {
     }
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '೦' || match === '೧' || match === '೨' || match === '೩' || match === '೪' || match === '೫' || match === '೬' || match === '೭' || match === '೮' || match === '೯'
+ * @ensures roundTrip: symbolMap[result] === match
+ */
 function toAsciiDigit(match) {
     return numberMap[match];
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '0' || match === '1' || match === '2' || match === '3' || match === '4' || match === '5' || match === '6' || match === '7' || match === '8' || match === '9'
+ * @ensures roundTrip: numberMap[result] === match
+ */
 function toLocalDigit(match) {
     return symbolMap[match];
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures suffix: result === String(number) + 'ನೇ'
+ */
 function ordinal(number) {
     return number + 'ನೇ';
 }

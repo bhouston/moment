@@ -5,6 +5,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const symbolMap = {
         1: '१',
         2: '२',
@@ -17,6 +18,7 @@ const symbolMap = {
         9: '९',
         0: '०',
     },
+    /** @type {Record<string, string>} */
     numberMap = {
         '१': '1',
         '२': '2',
@@ -30,6 +32,25 @@ const symbolMap = {
         '०': '0',
     };
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} string
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures ss: implies(string === 'ss' && withoutSuffix, result === String(number) + ' सेकंद')
+ * @ensures ssOblique: implies(string === 'ss' && !withoutSuffix, result === String(number) + ' सेकंदां')
+ * @ensures mm: implies(string === 'mm' && withoutSuffix, result === String(number) + ' मिनिटे')
+ * @ensures hh: implies(string === 'hh' && withoutSuffix, result === String(number) + ' तास')
+ * @ensures hhOblique: implies(string === 'hh' && !withoutSuffix, result === String(number) + ' तासां')
+ * @ensures dd: implies(string === 'dd' && withoutSuffix, result === String(number) + ' दिवस')
+ * @ensures ddOblique: implies(string === 'dd' && !withoutSuffix, result === String(number) + ' दिवसां')
+ * @ensures MM: implies(string === 'MM' && withoutSuffix, result === String(number) + ' महिने')
+ * @ensures MMOblique: implies(string === 'MM' && !withoutSuffix, result === String(number) + ' महिन्यां')
+ * @ensures yy: implies(string === 'yy' && withoutSuffix, result === String(number) + ' वर्षे')
+ * @ensures yyOblique: implies(string === 'yy' && !withoutSuffix, result === String(number) + ' वर्षां')
+ */
 function relativeTimeMr(number, withoutSuffix, string, isFuture) {
     var output = '';
     if (withoutSuffix) {
@@ -114,6 +135,19 @@ function relativeTimeMr(number, withoutSuffix, string, isFuture) {
     return output.replace(/%d/i, String(number));
 }
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures known: result === 'पहाटे' || result === 'सकाळी' || result === 'दुपारी' || result === 'सायंकाळी' || result === 'रात्री'
+ * @ensures implies(result === 'पहाटे', hour < 12)
+ * @ensures implies(result === 'सकाळी', hour < 12)
+ * @ensures implies(result === 'दुपारी', hour >= 12)
+ * @ensures implies(result === 'सायंकाळी', hour >= 12)
+ * @ensures implies(result === 'रात्री', hour >= 12)
+ */
 function meridiem(hour, minute, isLower) {
     if (hour >= 0 && hour < 6) {
         return 'पहाटे';
@@ -128,6 +162,19 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {int} hour
+ * @param {string} meridiem
+ * @returns {int | undefined}
+ * @requires 0 <= hour && hour <= 23
+ * @requires meridiem === 'पहाटे' || meridiem === 'सकाळी' || meridiem === 'दुपारी' || meridiem === 'सायंकाळी' || meridiem === 'रात्री'
+ * @ensures sameHour: result !== undefined && 0 <= result && result <= 23 && result % 12 === hour % 12
+ * @ensures implies(hour <= 12 && meridiem === 'पहाटे' && ((hour % 12 >= 0 && hour % 12 <= 5)), result !== undefined && ((result >= 0 && result <= 5)))
+ * @ensures implies(hour <= 12 && meridiem === 'सकाळी' && ((hour % 12 >= 6 && hour % 12 <= 11)), result !== undefined && ((result >= 6 && result <= 11)))
+ * @ensures implies(hour <= 12 && meridiem === 'दुपारी' && ((hour % 12 >= 0 && hour % 12 <= 4)), result !== undefined && ((result >= 12 && result <= 16)))
+ * @ensures implies(hour <= 12 && meridiem === 'सायंकाळी' && ((hour % 12 >= 5 && hour % 12 <= 7)), result !== undefined && ((result >= 17 && result <= 19)))
+ * @ensures implies(hour <= 12 && meridiem === 'रात्री' && ((hour % 12 >= 8 && hour % 12 <= 11)), result !== undefined && ((result >= 20 && result <= 23)))
+ */
 function meridiemHour(hour, meridiem) {
     if (hour === 12) {
         hour = 0;
@@ -143,10 +190,22 @@ function meridiemHour(hour, meridiem) {
     }
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '०' || match === '१' || match === '२' || match === '३' || match === '४' || match === '५' || match === '६' || match === '७' || match === '८' || match === '९'
+ * @ensures roundTrip: symbolMap[result] === match
+ */
 function toAsciiDigit(match) {
     return numberMap[match];
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '0' || match === '1' || match === '2' || match === '3' || match === '4' || match === '5' || match === '6' || match === '7' || match === '8' || match === '9'
+ * @ensures roundTrip: numberMap[result] === match
+ */
 function toLocalDigit(match) {
     return symbolMap[match];
 }

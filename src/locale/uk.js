@@ -6,6 +6,15 @@
 
 import moment from '../moment';
 
+/**
+ * @param {string} word
+ * @param {int} num
+ * @returns {string}
+ * @requires 0 <= num && word.split('_').length === 3
+ * @ensures one: implies(num % 10 === 1 && num % 100 !== 11, result === word.split('_')[0])
+ * @ensures few: implies(num % 10 >= 2 && num % 10 <= 4 && !(num % 100 >= 12 && num % 100 <= 14), result === word.split('_')[1])
+ * @ensures many: implies(!(num % 10 === 1 && num % 100 !== 11) && !(num % 10 >= 2 && num % 10 <= 4 && !(num % 100 >= 12 && num % 100 <= 14)), result === word.split('_')[2])
+ */
 function plural(word, num) {
     const forms = word.split('_');
     return num % 10 === 1 && num % 100 !== 11
@@ -14,6 +23,7 @@ function plural(word, num) {
           ? forms[1]
           : forms[2];
 }
+/** @type {Record<string, string>} */
 const nominativeForms = {
         ss: 'секунда_секунди_секунд',
         mm: 'хвилина_хвилини_хвилин',
@@ -22,6 +32,7 @@ const nominativeForms = {
         MM: 'місяць_місяці_місяців',
         yy: 'рік_роки_років',
     },
+    /** @type {Record<string, string>} */
     accusativeForms = {
         ss: 'секунду_секунди_секунд',
         mm: 'хвилину_хвилини_хвилин',
@@ -31,6 +42,21 @@ const nominativeForms = {
         yy: 'рік_роки_років',
     };
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires key === 'm' || key === 'h' || key === 'ss' || key === 'mm' || key === 'hh' || key === 'dd' || key === 'MM' || key === 'yy'
+ * @ensures minute: implies(key === 'm', result === (withoutSuffix ? 'хвилина' : 'хвилину'))
+ * @ensures ddOne: implies(key === 'dd' && !withoutSuffix && number % 10 === 1 && number % 100 !== 11, result === String(number) + ' день')
+ * @ensures ddFew: implies(key === 'dd' && number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14), result === String(number) + ' дні')
+ * @ensures ddMany: implies(key === 'dd' && !(number % 10 === 1 && number % 100 !== 11) && !(number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14)), result === String(number) + ' днів')
+ * @ensures hhOne: implies(key === 'hh' && !withoutSuffix && number % 10 === 1 && number % 100 !== 11, result === String(number) + ' годину')
+ * @ensures hhFew: implies(key === 'hh' && number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14), result === String(number) + ' години')
+ * @ensures hhMany: implies(key === 'hh' && !(number % 10 === 1 && number % 100 !== 11) && !(number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14)), result === String(number) + ' годин')
+ */
 function relativeTimeWithPlural(number, withoutSuffix, key) {
     if (key === 'm') {
         return withoutSuffix ? 'хвилина' : 'хвилину';
@@ -86,6 +112,15 @@ function processHoursFunction(str) {
     };
 }
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === 'ночі' || result === 'ранку')
+ * @ensures fromNoon: implies(hour >= 12, result === 'дня' || result === 'вечора')
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 4) {
         return 'ночі';
@@ -98,10 +133,26 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'ночі', !result)
+ * @ensures implies(input === 'ранку', !result)
+ * @ensures implies(input === 'дня', result)
+ * @ensures implies(input === 'вечора', result)
+ */
 function isPM(input) {
     return /^(дня|вечора)$/.test(input);
 }
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures masculine: implies(period === 'M' || period === 'd' || period === 'DDD' || period === 'w' || period === 'W', result === String(number) + '-й')
+ * @ensures date: implies(period === 'D', result === String(number) + '-го')
+ */
 function ordinal(number, period) {
     switch (period) {
         case 'M':
@@ -117,6 +168,13 @@ function ordinal(number, period) {
     }
 }
 
+/**
+ * @param {int} hours
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures beforeVowel: (result === 'об') === (hours === 11)
+ * @ensures known: result === 'о' || result === 'об'
+ */
 function preposition(hours) {
     return 'о' + (hours === 11 ? 'б' : '');
 }

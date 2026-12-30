@@ -5,14 +5,38 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isUpper
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === '오전')
+ * @ensures fromNoon: implies(hour >= 12, result === '오후')
+ */
 function meridiem(hour, minute, isUpper) {
     return hour < 12 ? '오전' : '오후';
 }
 
+/**
+ * @param {string} token
+ * @returns {boolean}
+ * @ensures implies(token === '오전', !result)
+ * @ensures implies(token === '오후', result)
+ */
 function isPM(token) {
     return token === '오후';
 }
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures day: implies(period === 'd' || period === 'D' || period === 'DDD', result === String(number) + '일')
+ * @ensures month: implies(period === 'M', result === String(number) + '월')
+ * @ensures week: implies(period === 'w' || period === 'W', result === String(number) + '주')
+ */
 function ordinal(number, period) {
     switch (period) {
         case 'd':

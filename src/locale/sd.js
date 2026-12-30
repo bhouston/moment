@@ -20,6 +20,15 @@ var months = [
     ],
     days = ['آچر', 'سومر', 'اڱارو', 'اربع', 'خميس', 'جمع', 'ڇنڇر'];
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === 'صبح')
+ * @ensures fromNoon: implies(hour >= 12, result === 'شام')
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 12) {
         return 'صبح';
@@ -27,14 +36,30 @@ function meridiem(hour, minute, isLower) {
     return 'شام';
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'صبح', !result)
+ * @ensures implies(input === 'شام', result)
+ */
 function isPM(input) {
     return 'شام' === input;
 }
 
+/**
+ * @param {string} string
+ * @returns {string}
+ * @ensures !result.includes(',') && result.length === string.length
+ */
 function postformat(string) {
     return string.replace(/,/g, '،');
 }
 
+/**
+ * @param {string} string
+ * @returns {string}
+ * @ensures !result.includes('،') && result.length === string.length
+ */
 function preparse(string) {
     return string.replace(/،/g, ',');
 }

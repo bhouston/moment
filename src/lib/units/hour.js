@@ -17,14 +17,35 @@ import getParsingFlags from '../create/parsing-flags';
 
 // FORMATTING
 
+/**
+ * @param {int} hours
+ * @returns {int}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures range: 1 <= result && result <= 12
+ * @ensures sameTime: result % 12 === hours % 12
+ */
 function hourOf12(hours) {
     return hours % 12 || 12;
 }
 
+/**
+ * @param {int} hours
+ * @returns {int}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures range: 1 <= result && result <= 24
+ * @ensures sameTime: result % 24 === hours
+ */
 function hourFrom1(hours) {
     return hours || 24;
 }
 
+/**
+ * @param {int} k
+ * @returns {int}
+ * @requires 1 <= k && k <= 24
+ * @ensures range: 0 <= result && result <= 23
+ * @ensures inverse: k === (result === 0 ? 24 : result)
+ */
 function hourOfK(k) {
     return k === 24 ? 0 : k;
 }
@@ -141,6 +162,12 @@ addParseToken('Hmmss', function (input, array, config) {
 
 // LOCALES
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures afternoon: implies(input === 'PM' || input === 'pm' || input === 'P.M.' || input === 'p', result)
+ * @ensures morning: implies(input === 'AM' || input === 'am' || input === 'a.m.' || input === 'A', !result)
+ */
 export function localeIsPM(input) {
     return /^p/i.test(input + '');
 }
@@ -152,6 +179,15 @@ export var defaultLocaleMeridiemParse = /[ap]\.?m?\.?/i,
     // this rule.
     getSetHour = makeGetSet('Hours', true);
 
+/**
+ * @param {int} hours
+ * @param {int} minutes
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures lower: implies(isLower, result === (hours >= 12 ? 'pm' : 'am'))
+ * @ensures upper: implies(!isLower, result === (hours >= 12 ? 'PM' : 'AM'))
+ */
 export function localeMeridiem(hours, minutes, isLower) {
     if (hours > 11) {
         return isLower ? 'pm' : 'PM';

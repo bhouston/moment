@@ -28,6 +28,17 @@ const numbersPast = [
         'kahdeksan',
         'yhdeksän',
     ];
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires 1 <= number && number <= 1000000
+ * @ensures many: implies(key === 'dd' && number >= 10, result.endsWith(isFuture ? ' päivän' : ' päivää'))
+ * @ensures two: implies(key === 'yy' && number === 2, result === (isFuture ? 'kahden vuoden' : 'kaksi vuotta'))
+ */
 function translate(number, withoutSuffix, key, isFuture) {
     var result = '';
     switch (key) {
@@ -65,6 +76,17 @@ function translate(number, withoutSuffix, key, isFuture) {
     result = verbalNumber(number, isFuture) + ' ' + result;
     return result;
 }
+/**
+ * @param {int} number
+ * @param {boolean} isFuture
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures digits: implies(number >= 10, result === number)
+ * @ensures words: implies(number < 10, typeof result === 'string')
+ * @ensures one: implies(number === 1, result === (isFuture ? 'yhden' : 'yksi'))
+ * @ensures two: implies(number === 2, result === (isFuture ? 'kahden' : 'kaksi'))
+ * @ensures seven: implies(number === 7, result === 'seitsemän')
+ */
 function verbalNumber(number, isFuture) {
     return number < 10
         ? isFuture

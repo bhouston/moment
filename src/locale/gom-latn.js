@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const relativeForms = {
         s: 'thoddea sekondamni',
         ss: '%d sekondamni',
@@ -18,6 +19,7 @@ const relativeForms = {
         y: 'eka vorsan',
         yy: '%d vorsamni',
     },
+    /** @type {Record<string, string>} */
     caseForms = {
         s: 'thodde sekond',
         ss: '%d sekond',
@@ -33,12 +35,42 @@ const relativeForms = {
         yy: '%d vorsam',
     };
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires key === 's' || key === 'ss' || key === 'm' || key === 'mm' || key === 'h' || key === 'hh' || key === 'd' || key === 'dd' || key === 'M' || key === 'MM' || key === 'y' || key === 'yy'
+ * @ensures d: implies(key === 'd', result === (isFuture ? 'eka disan' : 'ek dis'))
+ * @ensures ss: implies(key === 'ss' && isFuture, result === String(number) + ' sekondamni')
+ * @ensures hh: implies(key === 'hh' && isFuture, result === String(number) + ' voramni')
+ * @ensures hhCase: implies(key === 'hh' && !isFuture, result === String(number) + ' voram')
+ * @ensures dd: implies(key === 'dd' && isFuture, result === String(number) + ' disamni')
+ * @ensures ddCase: implies(key === 'dd' && !isFuture, result === String(number) + ' dis')
+ * @ensures MMCase: implies(key === 'MM' && !isFuture, result === String(number) + ' mhoine')
+ * @ensures yy: implies(key === 'yy' && isFuture, result === String(number) + ' vorsamni')
+ * @ensures yyCase: implies(key === 'yy' && !isFuture, result === String(number) + ' vorsam')
+ */
 function processRelativeTime(number, withoutSuffix, key, isFuture) {
     var format = isFuture ? relativeForms[key] : caseForms[key];
 
     return format.replace('%d', String(number));
 }
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures known: result === 'rati' || result === 'sokallim' || result === 'donparam' || result === 'sanje'
+ * @ensures implies(result === 'rati', (hour < 4 || hour >= 16))
+ * @ensures implies(result === 'sokallim', hour < 12)
+ * @ensures implies(result === 'donparam', hour >= 12)
+ * @ensures implies(result === 'sanje', hour >= 12)
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 4) {
         return 'rati';
@@ -53,6 +85,18 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {int} hour
+ * @param {string} meridiem
+ * @returns {int | undefined}
+ * @requires 1 <= hour && hour <= 12
+ * @requires meridiem === 'rati' || meridiem === 'sokallim' || meridiem === 'donparam' || meridiem === 'sanje'
+ * @ensures sameHour: result !== undefined && 0 <= result && result <= 23 && result % 12 === hour % 12
+ * @ensures implies(meridiem === 'rati' && ((hour % 12 >= 0 && hour % 12 <= 3) || (hour % 12 >= 8 && hour % 12 <= 11)), result !== undefined && ((result >= 0 && result <= 3) || (result >= 20 && result <= 23)))
+ * @ensures implies(meridiem === 'sokallim' && ((hour % 12 >= 4 && hour % 12 <= 11)), result !== undefined && ((result >= 4 && result <= 11)))
+ * @ensures implies(meridiem === 'donparam' && ((hour % 12 >= 0 && hour % 12 <= 3)), result !== undefined && ((result >= 12 && result <= 15)))
+ * @ensures implies(meridiem === 'sanje' && ((hour % 12 >= 4 && hour % 12 <= 7)), result !== undefined && ((result >= 16 && result <= 19)))
+ */
 function meridiemHour(hour, meridiem) {
     if (hour === 12) {
         hour = 0;
@@ -68,6 +112,14 @@ function meridiemHour(hour, meridiem) {
     }
 }
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures date: implies(period === 'D', result === String(number) + 'er')
+ * @ensures plain: implies(period !== 'D', result === number)
+ */
 function ordinal(number, period) {
     switch (period) {
         // the ordinal 'er' only applies to day of the month

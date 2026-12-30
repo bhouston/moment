@@ -4,20 +4,41 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const units = {
         mm: 'munutenn',
         MM: 'miz',
         dd: 'devezh',
     },
+    /** @type {Record<string, string>} */
     mutationTable = {
         m: 'v',
         b: 'v',
         d: 'z',
     };
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires key === 'mm' || key === 'MM' || key === 'dd'
+ * @ensures twoDays: implies(number === 2 && key === 'dd', result === '2 zevezh')
+ * @ensures twoMonths: implies(number === 2 && key === 'MM', result === '2 viz')
+ * @ensures days: implies(number !== 2 && key === 'dd', result === String(number) + ' devezh')
+ * @ensures months: implies(number !== 2 && key === 'MM', result === String(number) + ' miz')
+ */
 function relativeTimeWithMutation(number, withoutSuffix, key) {
     return number + ' ' + mutation(units[key], number);
 }
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures hard: result.endsWith(' bloaz') === (number % 10 === 1 || number % 10 === 3 || number % 10 === 4 || number % 10 === 5 || number % 10 === 9)
+ * @ensures count: result === String(number) + ' bloaz' || result === String(number) + ' vloaz'
+ */
 function specialMutationForYears(number) {
     switch (lastNumber(number)) {
         case 1:
@@ -30,18 +51,40 @@ function specialMutationForYears(number) {
             return number + ' vloaz';
     }
 }
+/**
+ * @param {int} number
+ * @returns {int}
+ * @requires 0 <= number
+ * @ensures lastDigit: result === number % 10
+ * @decreases number
+ */
 function lastNumber(number) {
     if (number > 9) {
         return lastNumber(number % 10);
     }
     return number;
 }
+/**
+ * @param {string} text
+ * @param {int} number
+ * @returns {string}
+ * @ensures unchanged: implies(number !== 2, result === text)
+ * @ensures twoD: implies(number === 2 && text.startsWith('d'), result === 'z' + text.substring(1))
+ * @ensures twoM: implies(number === 2 && (text.startsWith('m') || text.startsWith('b')), result === 'v' + text.substring(1))
+ */
 function mutation(text, number) {
     if (number === 2) {
         return softMutation(text);
     }
     return text;
 }
+/**
+ * @param {string} text
+ * @returns {string}
+ * @ensures toV: implies(text.startsWith('m') || text.startsWith('b'), result === 'v' + text.substring(1))
+ * @ensures toZ: implies(text.startsWith('d'), result === 'z' + text.substring(1))
+ * @ensures other: implies(!text.startsWith('m') && !text.startsWith('b') && !text.startsWith('d'), result === text)
+ */
 function softMutation(text) {
     if (mutationTable[text.charAt(0)] === undefined) {
         return text;
@@ -97,14 +140,35 @@ var monthsParse = [
         /^Sa/i,
     ];
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === 'a.m.')
+ * @ensures fromNoon: implies(hour >= 12, result === 'g.m.')
+ */
 function meridiem(hour, minute, isLower) {
     return hour < 12 ? 'a.m.' : 'g.m.';
 }
 
+/**
+ * @param {string} token
+ * @returns {boolean}
+ * @ensures implies(token === 'a.m.', !result)
+ * @ensures implies(token === 'g.m.', result)
+ */
 function isPM(token) {
     return token === 'g.m.';
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures breton: result === String(number) + (number === 1 ? 'añ' : 'vet')
+ */
 function ordinal(number) {
     var output = number === 1 ? 'añ' : 'vet';
     return number + output;

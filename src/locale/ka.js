@@ -4,6 +4,15 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} number
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures zero: implies(number === 0, result === number)
+ * @ensures first: implies(number === 1, result === '1-ლი')
+ * @ensures circumfix: implies(number > 1, result === 'მე-' + String(number) || result === String(number) + '-ე')
+ * @ensures small: implies(number > 1 && number <= 20, result === 'მე-' + String(number))
+ */
 function ordinal(number) {
     if (number === 0) {
         return number;
@@ -21,6 +30,12 @@ function ordinal(number) {
     return number + '-ე';
 }
 
+/**
+ * @param {string} s
+ * @returns {string}
+ * @ensures units: implies(s === 'წუთი' || s === 'საათი' || s === 'დღე' || s === 'თვე', result === s.slice(0, -1) + 'ის წინ')
+ * @ensures year: implies(s === 'წელი', result === 'წლის წინ')
+ */
 function past(s) {
     if (/(წამი|წუთი|საათი|დღე|თვე)/.test(s)) {
         return s.replace(/[იე]$/, 'ის წინ');
@@ -31,6 +46,15 @@ function past(s) {
     return s;
 }
 
+/**
+ * @param {string} matched
+ * @param {string} stem
+ * @param {string} ending
+ * @returns {string}
+ * @requires ending === 'ი' || ending === 'ე'
+ * @ensures drops: implies(ending === 'ი', result === stem + 'ში')
+ * @ensures keeps: implies(ending === 'ე', result === stem + 'ეში')
+ */
 function futureEnding(matched, stem, ending) {
     return ending === 'ი' ? stem + 'ში' : stem + ending + 'ში';
 }

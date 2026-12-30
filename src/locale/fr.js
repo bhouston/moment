@@ -25,6 +25,15 @@ var monthsStrictRegex =
         /^déc/i,
     ];
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures first: implies(number === 1, result === String(number) + (period === 'w' || period === 'W' ? 're' : 'er'))
+ * @ensures day: implies(number !== 1 && period === 'D', result === String(number))
+ * @ensures later: implies(number !== 1 && period !== 'D', result === String(number) + 'e')
+ */
 function ordinal(number, period) {
     switch (period) {
         // TODO: Return 'e' when day of month > 1. Move this case inside

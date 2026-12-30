@@ -41,6 +41,15 @@ var translator = {
     },
 };
 
+/**
+ * @param {int} day
+ * @returns {string | undefined}
+ * @requires 0 <= day && day <= 6
+ * @ensures sunday: (day === 0) === (result !== undefined && result.includes('недељу'))
+ * @ensures wednesday: (day === 3) === (result !== undefined && result.includes('среду'))
+ * @ensures saturday: (day === 6) === (result !== undefined && result.includes('суботу'))
+ * @ensures time: result !== undefined && result.endsWith('LT')
+ */
 function nextWeekFormat(day) {
     switch (day) {
         case 0:
@@ -57,6 +66,17 @@ function nextWeekFormat(day) {
     }
 }
 
+/**
+ * @param {int} day
+ * @returns {string}
+ * @requires 0 <= day && day <= 6
+ * @ensures feminine: (day === 0 || day === 3 || day === 6) === result.includes('прошле]')
+ * @ensures masculine: (day === 1 || day === 2 || day === 4 || day === 5) === result.includes('прошлог]')
+ * @ensures sunday: (day === 0) === result.includes('недеље')
+ * @ensures wednesday: (day === 3) === result.includes('среде')
+ * @ensures saturday: (day === 6) === result.includes('суботе')
+ * @ensures time: result.endsWith('LT')
+ */
 function lastWeekFormat(day) {
     const lastWeekDays = [
         '[прошле] [недеље] [у] LT',
@@ -70,6 +90,15 @@ function lastWeekFormat(day) {
     return lastWeekDays[day];
 }
 
+/**
+ * @param {int} number
+ * @param {readonly string[]} wordKey
+ * @returns {string}
+ * @requires 0 <= number && wordKey.length === 3
+ * @ensures one: implies(number % 10 === 1 && number % 100 !== 11, result === wordKey[0])
+ * @ensures few: implies(number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14), result === wordKey[1])
+ * @ensures many: implies(!(number % 10 === 1 && number % 100 !== 11) && !(number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14)), result === wordKey[2])
+ */
 function correctGrammaticalCase(number, wordKey) {
     if (
         number % 10 >= 1 &&

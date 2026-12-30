@@ -1,6 +1,18 @@
 import { daysToMonths, monthsToDays } from './bubble';
 import { normalizeUnits } from '../units/aliases';
 
+/**
+ * @param {string} units
+ * @param {int} days
+ * @param {int} milliseconds
+ * @returns {number}
+ * @requires units === 'week' || units === 'day' || units === 'hour' || units === 'minute' || units === 'second' || units === 'millisecond'
+ * @requires Math.abs(days) <= 100000 && Math.abs(milliseconds) <= 1000000000
+ * @ensures day: implies(units === 'day' && milliseconds === 0, result === days)
+ * @ensures hour: implies(units === 'hour' && milliseconds === 0, result === 24 * days)
+ * @ensures minute: implies(units === 'minute' && milliseconds === 0, result === 1440 * days)
+ * @ensures second: implies(units === 'second' && milliseconds === 0, result === 86400 * days)
+ */
 function convertDays(units, days, milliseconds) {
     switch (units) {
         case 'week':

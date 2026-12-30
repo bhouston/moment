@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const suffixes = {
     1: "'inji",
     5: "'inji",
@@ -25,6 +26,15 @@ const suffixes = {
     90: "'ynjy",
 };
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures date: implies(period === 'D', result === number)
+ * @requires number % 100 !== 40
+ * @ensures known: period === 'd' || period === 'D' || period === 'Do' || period === 'DD' || result === String(number) + "'unjy" || result === String(number) + "'inji" || result === String(number) + "'nji" || result === String(number) + "'ünji" || result === String(number) + "'njy" || result === String(number) + "'unjy" || result === String(number) + "'ynjy"
+ */
 function ordinal(number, period) {
     switch (period) {
         case 'd':

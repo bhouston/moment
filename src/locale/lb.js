@@ -5,6 +5,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const relativeForms = {
         m: 'eng Minutt',
         h: 'eng Stonn',
@@ -12,6 +13,7 @@ const relativeForms = {
         M: 'ee Mount',
         y: 'ee Joer',
     },
+    /** @type {Record<string, string>} */
     caseForms = {
         m: 'enger Minutt',
         h: 'enger Stonn',
@@ -20,6 +22,17 @@ const relativeForms = {
         y: 'engem Joer',
     };
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires key === 'm' || key === 'h' || key === 'd' || key === 'M' || key === 'y'
+ * @ensures d: implies(key === 'd', result === (withoutSuffix ? 'een Dag' : 'engem Dag'))
+ * @ensures h: implies(key === 'h', result === (withoutSuffix ? 'eng Stonn' : 'enger Stonn'))
+ */
 function processRelativeTime(number, withoutSuffix, key, isFuture) {
     var format = withoutSuffix ? relativeForms[key] : caseForms[key];
 
@@ -81,6 +94,14 @@ function eifelerRegelAppliesToNumber(number) {
     }
 }
 
+/**
+ * @param {int} day
+ * @returns {string}
+ * @requires 0 <= day && day <= 6
+ * @ensures keepsN: (day === 2 || day === 4) === result.includes('Leschten')
+ * @ensures dropsN: (day === 0 || day === 1 || day === 3 || day === 5 || day === 6) === result.includes('Leschte]')
+ * @ensures time: result.endsWith('LT')
+ */
 function lastWeekFormat(day) {
     // Different date string for 'Dënschdeg' (Tuesday) and 'Donneschdeg' (Thursday) due to phonological rule
     switch (day) {

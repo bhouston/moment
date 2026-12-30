@@ -4,6 +4,12 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures swedish: result === String(number) + (number % 100 !== 11 && number % 100 !== 12 && (number % 10 === 1 || number % 10 === 2) ? ':a' : ':e')
+ */
 function ordinal(number) {
     var b = number % 10,
         output =

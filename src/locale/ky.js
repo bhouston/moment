@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const suffixes = {
     0: '-чү',
     1: '-чи',
@@ -27,6 +28,23 @@ const suffixes = {
     100: '-чү',
 };
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires number <= 100 || number % 10 !== 0 || number % 100 === 0
+ * @ensures implies(number > 0 && number % 100 === 0, result === String(number) + '-чү')
+ * @ensures implies(number > 0 && number % 100 === 10, result === String(number) + '-чу')
+ * @ensures implies(number > 0 && number % 100 === 20, result === String(number) + '-чы')
+ * @ensures implies(number > 0 && number % 100 === 30, result === String(number) + '-чу')
+ * @ensures implies(number > 0 && number % 100 === 40, result === String(number) + '-чы')
+ * @ensures implies(number > 0 && number % 100 === 50, result === String(number) + '-чү')
+ * @ensures implies(number > 0 && number % 100 === 60, result === String(number) + '-чы')
+ * @ensures implies(number > 0 && number % 100 === 70, result === String(number) + '-чи')
+ * @ensures implies(number > 0 && number % 100 === 80, result === String(number) + '-чи')
+ * @ensures implies(number > 0 && number % 100 === 90, result === String(number) + '-чу')
+ * @ensures known: result === String(number) + '-чү' || result === String(number) + '-чү' || result === String(number) + '-чи' || result === String(number) + '-чы' || result === String(number) + '-чу'
+ */
 function ordinal(number) {
     var a = number % 10,
         b = number >= 100 ? 100 : -1;

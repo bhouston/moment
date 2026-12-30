@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const symbolMap = {
         1: '௧',
         2: '௨',
@@ -16,6 +17,7 @@ const symbolMap = {
         9: '௯',
         0: '௦',
     },
+    /** @type {Record<string, string>} */
     numberMap = {
         '௧': '1',
         '௨': '2',
@@ -29,6 +31,20 @@ const symbolMap = {
         '௦': '0',
     };
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures known: result === ' யாமம்' || result === ' வைகறை' || result === ' காலை' || result === ' நண்பகல்' || result === ' எற்பாடு' || result === ' மாலை'
+ * @ensures implies(result === ' யாமம்', (hour < 2 || hour >= 14))
+ * @ensures implies(result === ' வைகறை', hour < 12)
+ * @ensures implies(result === ' காலை', hour < 12)
+ * @ensures implies(result === ' நண்பகல்', (hour >= 10 && hour < 22))
+ * @ensures implies(result === ' எற்பாடு', hour >= 12)
+ * @ensures implies(result === ' மாலை', hour >= 12)
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 2) {
         return ' யாமம்';
@@ -47,6 +63,20 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {int} hour
+ * @param {string} meridiem
+ * @returns {int | undefined}
+ * @requires 1 <= hour && hour <= 12
+ * @requires meridiem === 'யாமம்' || meridiem === 'வைகறை' || meridiem === 'காலை' || meridiem === 'நண்பகல்' || meridiem === 'எற்பாடு' || meridiem === 'மாலை'
+ * @ensures sameHour: result !== undefined && 0 <= result && result <= 23 && result % 12 === hour % 12
+ * @ensures implies(meridiem === 'யாமம்' && ((hour % 12 >= 0 && hour % 12 <= 1) || (hour % 12 >= 10 && hour % 12 <= 11)), result !== undefined && ((result >= 0 && result <= 1) || (result >= 22 && result <= 23)))
+ * @ensures implies(meridiem === 'வைகறை' && ((hour % 12 >= 2 && hour % 12 <= 5)), result !== undefined && ((result >= 2 && result <= 5)))
+ * @ensures implies(meridiem === 'காலை' && ((hour % 12 >= 6 && hour % 12 <= 9)), result !== undefined && ((result >= 6 && result <= 9)))
+ * @ensures implies(meridiem === 'நண்பகல்' && ((hour % 12 >= 0 && hour % 12 <= 1) || (hour % 12 >= 10 && hour % 12 <= 11)), result !== undefined && ((result >= 10 && result <= 13)))
+ * @ensures implies(meridiem === 'எற்பாடு' && ((hour % 12 >= 2 && hour % 12 <= 5)), result !== undefined && ((result >= 14 && result <= 17)))
+ * @ensures implies(meridiem === 'மாலை' && ((hour % 12 >= 6 && hour % 12 <= 9)), result !== undefined && ((result >= 18 && result <= 21)))
+ */
 function meridiemHour(hour, meridiem) {
     if (hour === 12) {
         hour = 0;
@@ -62,14 +92,32 @@ function meridiemHour(hour, meridiem) {
     }
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '௦' || match === '௧' || match === '௨' || match === '௩' || match === '௪' || match === '௫' || match === '௬' || match === '௭' || match === '௮' || match === '௯'
+ * @ensures roundTrip: symbolMap[result] === match
+ */
 function toAsciiDigit(match) {
     return numberMap[match];
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '0' || match === '1' || match === '2' || match === '3' || match === '4' || match === '5' || match === '6' || match === '7' || match === '8' || match === '9'
+ * @ensures roundTrip: numberMap[result] === match
+ */
 function toLocalDigit(match) {
     return symbolMap[match];
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures suffix: result === String(number) + 'வது'
+ */
 function ordinal(number) {
     return number + 'வது';
 }

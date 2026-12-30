@@ -6,6 +6,15 @@
 
 import moment from '../moment';
 
+/**
+ * @param {string} word
+ * @param {int} num
+ * @returns {string}
+ * @requires 0 <= num && word.split('_').length === 3
+ * @ensures one: implies(num % 10 === 1 && num % 100 !== 11, result === word.split('_')[0])
+ * @ensures few: implies(num % 10 >= 2 && num % 10 <= 4 && !(num % 100 >= 12 && num % 100 <= 14), result === word.split('_')[1])
+ * @ensures many: implies(!(num % 10 === 1 && num % 100 !== 11) && !(num % 10 >= 2 && num % 10 <= 4 && !(num % 100 >= 12 && num % 100 <= 14)), result === word.split('_')[2])
+ */
 function plural(word, num) {
     const forms = word.split('_');
     return num % 10 === 1 && num % 100 !== 11
@@ -14,6 +23,7 @@ function plural(word, num) {
           ? forms[1]
           : forms[2];
 }
+/** @type {Record<string, string>} */
 const nominativeForms = {
         ss: 'секунда_секунды_секунд',
         mm: 'минута_минуты_минут',
@@ -23,6 +33,7 @@ const nominativeForms = {
         MM: 'месяц_месяца_месяцев',
         yy: 'год_года_лет',
     },
+    /** @type {Record<string, string>} */
     accusativeForms = {
         ss: 'секунду_секунды_секунд',
         mm: 'минуту_минуты_минут',
@@ -33,6 +44,22 @@ const nominativeForms = {
         yy: 'год_года_лет',
     };
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires key === 'm' || key === 'ss' || key === 'mm' || key === 'hh' || key === 'dd' || key === 'ww' || key === 'MM' || key === 'yy'
+ * @requires withoutSuffix || key !== 'ww'
+ * @ensures minute: implies(key === 'm', result === (withoutSuffix ? 'минута' : 'минуту'))
+ * @ensures ddOne: implies(key === 'dd' && !withoutSuffix && number % 10 === 1 && number % 100 !== 11, result === String(number) + ' день')
+ * @ensures ddFew: implies(key === 'dd' && number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14), result === String(number) + ' дня')
+ * @ensures ddMany: implies(key === 'dd' && !(number % 10 === 1 && number % 100 !== 11) && !(number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14)), result === String(number) + ' дней')
+ * @ensures mmOne: implies(key === 'mm' && !withoutSuffix && number % 10 === 1 && number % 100 !== 11, result === String(number) + ' минуту')
+ * @ensures mmFew: implies(key === 'mm' && number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14), result === String(number) + ' минуты')
+ * @ensures mmMany: implies(key === 'mm' && !(number % 10 === 1 && number % 100 !== 11) && !(number % 10 >= 2 && number % 10 <= 4 && !(number % 100 >= 12 && number % 100 <= 14)), result === String(number) + ' минут')
+ */
 function relativeTimeWithPlural(number, withoutSuffix, key) {
     if (key === 'm') {
         return withoutSuffix ? 'минута' : 'минуту';
@@ -65,6 +92,15 @@ var monthsParse = [
 // http://new.gramota.ru/spravka/rules/139-prop : § 103
 // Сокращения месяцев: http://new.gramota.ru/spravka/buro/search-answer?s=242637
 // CLDR data:          http://www.unicode.org/cldr/charts/28/summary/ru.html#1753
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === 'ночи' || result === 'утра')
+ * @ensures fromNoon: implies(hour >= 12, result === 'дня' || result === 'вечера')
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 4) {
         return 'ночи';
@@ -77,10 +113,27 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'ночи', !result)
+ * @ensures implies(input === 'утра', !result)
+ * @ensures implies(input === 'дня', result)
+ * @ensures implies(input === 'вечера', result)
+ */
 function isPM(input) {
     return /^(дня|вечера)$/.test(input);
 }
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures masculine: implies(period === 'M' || period === 'd' || period === 'DDD', result === String(number) + '-й')
+ * @ensures date: implies(period === 'D', result === String(number) + '-го')
+ * @ensures week: implies(period === 'w' || period === 'W', result === String(number) + '-я')
+ */
 function ordinal(number, period) {
     switch (period) {
         case 'M':
@@ -97,6 +150,17 @@ function ordinal(number, period) {
     }
 }
 
+/**
+ * @param {int} day
+ * @param {boolean} sameWeek
+ * @returns {string | undefined}
+ * @requires 0 <= day && day <= 6
+ * @ensures tuesday: (result !== undefined && result.startsWith('[Во]')) === (sameWeek && day === 2)
+ * @ensures neuter: (result !== undefined && result.includes('следующее')) === (!sameWeek && day === 0)
+ * @ensures masculine: (result !== undefined && result.includes('следующий')) === (!sameWeek && (day === 1 || day === 2 || day === 4))
+ * @ensures feminine: (result !== undefined && result.includes('следующую')) === (!sameWeek && (day === 3 || day === 5 || day === 6))
+ * @ensures time: result !== undefined && result.endsWith('LT')
+ */
 function nextWeekFormat(day, sameWeek) {
     if (!sameWeek) {
         switch (day) {
@@ -120,6 +184,17 @@ function nextWeekFormat(day, sameWeek) {
     }
 }
 
+/**
+ * @param {int} day
+ * @param {boolean} sameWeek
+ * @returns {string | undefined}
+ * @requires 0 <= day && day <= 6
+ * @ensures tuesday: (result !== undefined && result.startsWith('[Во]')) === (sameWeek && day === 2)
+ * @ensures neuter: (result !== undefined && result.includes('прошлое')) === (!sameWeek && day === 0)
+ * @ensures masculine: (result !== undefined && result.includes('прошлый')) === (!sameWeek && (day === 1 || day === 2 || day === 4))
+ * @ensures feminine: (result !== undefined && result.includes('прошлую')) === (!sameWeek && (day === 3 || day === 5 || day === 6))
+ * @ensures time: result !== undefined && result.endsWith('LT')
+ */
 function lastWeekFormat(day, sameWeek) {
     if (!sameWeek) {
         switch (day) {

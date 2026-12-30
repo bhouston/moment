@@ -1,6 +1,13 @@
 import absFloor from '../utils/abs-floor';
 var abs = Math.abs;
 
+/**
+ * @param {number} x
+ * @returns {number}
+ * @ensures positive: (result === 1) === (x > 0)
+ * @ensures negative: (result === -1) === (x < 0)
+ * @ensures zero: implies(x === 0, result === 0)
+ */
 function sign(x) {
     return (x > 0 ? 1 : 0) - (x < 0 ? 1 : 0) || +x;
 }

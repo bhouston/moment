@@ -6,6 +6,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const units = {
     ss: 'secunde',
     mm: 'minute',
@@ -16,6 +17,16 @@ const units = {
     yy: 'ani',
 };
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires key === 'ss' || key === 'mm' || key === 'hh' || key === 'dd' || key === 'ww' || key === 'MM' || key === 'yy'
+ * @ensures below20: implies(number % 100 >= 1 && number % 100 <= 19, result === String(number) + ' ' + units[key])
+ * @ensures from20: implies(number >= 20 && (number % 100 === 0 || number % 100 >= 20), result === String(number) + ' de ' + units[key])
+ */
 function relativeTimeWithPlural(number, withoutSuffix, key) {
     var separator = ' ';
     if (number % 100 >= 20 || (number >= 100 && number % 100 === 0)) {

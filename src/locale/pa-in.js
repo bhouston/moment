@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const symbolMap = {
         1: '੧',
         2: '੨',
@@ -16,6 +17,7 @@ const symbolMap = {
         9: '੯',
         0: '੦',
     },
+    /** @type {Record<string, string>} */
     numberMap = {
         '੧': '1',
         '੨': '2',
@@ -29,6 +31,18 @@ const symbolMap = {
         '੦': '0',
     };
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures known: result === 'ਰਾਤ' || result === 'ਸਵੇਰ' || result === 'ਦੁਪਹਿਰ' || result === 'ਸ਼ਾਮ'
+ * @ensures implies(result === 'ਰਾਤ', (hour < 4 || hour >= 16))
+ * @ensures implies(result === 'ਸਵੇਰ', hour < 12)
+ * @ensures implies(result === 'ਦੁਪਹਿਰ', (hour >= 10 && hour < 22))
+ * @ensures implies(result === 'ਸ਼ਾਮ', hour >= 12)
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 4) {
         return 'ਰਾਤ';
@@ -43,6 +57,18 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {int} hour
+ * @param {string} meridiem
+ * @returns {int | undefined}
+ * @requires 1 <= hour && hour <= 12
+ * @requires meridiem === 'ਰਾਤ' || meridiem === 'ਸਵੇਰ' || meridiem === 'ਦੁਪਹਿਰ' || meridiem === 'ਸ਼ਾਮ'
+ * @ensures sameHour: result !== undefined && 0 <= result && result <= 23 && result % 12 === hour % 12
+ * @ensures implies(meridiem === 'ਰਾਤ' && ((hour % 12 >= 0 && hour % 12 <= 3) || (hour % 12 >= 8 && hour % 12 <= 11)), result !== undefined && ((result >= 0 && result <= 3) || (result >= 20 && result <= 23)))
+ * @ensures implies(meridiem === 'ਸਵੇਰ' && ((hour % 12 >= 4 && hour % 12 <= 9)), result !== undefined && ((result >= 4 && result <= 9)))
+ * @ensures implies(meridiem === 'ਦੁਪਹਿਰ' && ((hour % 12 >= 0 && hour % 12 <= 4) || (hour % 12 >= 10 && hour % 12 <= 11)), result !== undefined && ((result >= 10 && result <= 16)))
+ * @ensures implies(meridiem === 'ਸ਼ਾਮ' && ((hour % 12 >= 5 && hour % 12 <= 7)), result !== undefined && ((result >= 17 && result <= 19)))
+ */
 function meridiemHour(hour, meridiem) {
     if (hour === 12) {
         hour = 0;
@@ -58,10 +84,22 @@ function meridiemHour(hour, meridiem) {
     }
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '੦' || match === '੧' || match === '੨' || match === '੩' || match === '੪' || match === '੫' || match === '੬' || match === '੭' || match === '੮' || match === '੯'
+ * @ensures roundTrip: symbolMap[result] === match
+ */
 function toAsciiDigit(match) {
     return numberMap[match];
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '0' || match === '1' || match === '2' || match === '3' || match === '4' || match === '5' || match === '6' || match === '7' || match === '8' || match === '9'
+ * @ensures roundTrip: numberMap[result] === match
+ */
 function toLocalDigit(match) {
     return symbolMap[match];
 }

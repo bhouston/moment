@@ -4,6 +4,14 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} day
+ * @returns {string}
+ * @requires 0 <= day && day <= 6
+ * @ensures feminine: (day === 0) === result.includes('la scorsa')
+ * @ensures masculine: (day === 1 || day === 2 || day === 3 || day === 4 || day === 5 || day === 6) === result.includes('lo scorso')
+ * @ensures time: result.endsWith('LT')
+ */
 function lastWeekFormat(day) {
     switch (day) {
         case 0:
@@ -13,6 +21,13 @@ function lastWeekFormat(day) {
     }
 }
 
+/**
+ * @param {string} s
+ * @returns {string}
+ * @ensures counted: implies(result === 'tra ' + s, /^[0-9]/.test(s) && s.length > 1)
+ * @ensures other: implies(!/^[0-9]/.test(s), result === 'in ' + s)
+ * @ensures known: result === 'tra ' + s || result === 'in ' + s
+ */
 function future(s) {
     return (/^[0-9].+$/.test(s) ? 'tra' : 'in') + ' ' + s;
 }

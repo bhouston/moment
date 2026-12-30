@@ -7,10 +7,25 @@ var MS_PER_SECOND = 1000,
     MS_PER_400_YEARS = (365 * 400 + 97) * 24 * MS_PER_HOUR;
 
 // actual modulo - handles negative numbers (for dates before 1970):
+/**
+ * @param {int} dividend
+ * @param {int} divisor
+ * @returns {int}
+ * @requires 0 < divisor && divisor <= 3600000 && Math.abs(dividend) <= 8640000000000000
+ * @ensures range: 0 <= result && result < divisor
+ * @ensures congruent: (dividend - result) % divisor === 0
+ */
 function mod(dividend, divisor) {
     return ((dividend % divisor) + divisor) % divisor;
 }
 
+/**
+ * @param {int} month
+ * @returns {int}
+ * @requires 0 <= month && month <= 11
+ * @ensures start: result % 3 === 0
+ * @ensures contains: result <= month && month < result + 3
+ */
 function firstMonthOfQuarter(month) {
     return month - (month % 3);
 }

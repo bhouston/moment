@@ -34,9 +34,35 @@ var months = {
     monthsRegex =
         /^(leden|únor|březen|duben|květen|červenec|července|červen|června|srpen|září|říjen|listopad|prosinec|led|úno|bře|dub|kvě|čvn|čvc|srp|zář|říj|lis|pro)/i;
 
+/**
+ * @param {int} n
+ * @returns {boolean}
+ * @requires 0 <= n
+ * @ensures few: result === (n === 2 || n === 3 || n === 4)
+ */
 function plural(n) {
     return n > 1 && n < 5 && Math.floor(n / 10) !== 1;
 }
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string | undefined}
+ * @requires 0 <= number
+ * @ensures ss: implies(key === 'ss' && (withoutSuffix || isFuture), result === String(number) + (number >= 2 && number <= 4 ? ' sekundy' : ' sekund'))
+ * @ensures ssAgo: implies(key === 'ss' && !withoutSuffix && !isFuture, result === String(number) + ' sekundami')
+ * @ensures mm: implies(key === 'mm' && (withoutSuffix || isFuture), result === String(number) + (number >= 2 && number <= 4 ? ' minuty' : ' minut'))
+ * @ensures mmAgo: implies(key === 'mm' && !withoutSuffix && !isFuture, result === String(number) + ' minutami')
+ * @ensures hh: implies(key === 'hh' && (withoutSuffix || isFuture), result === String(number) + (number >= 2 && number <= 4 ? ' hodiny' : ' hodin'))
+ * @ensures hhAgo: implies(key === 'hh' && !withoutSuffix && !isFuture, result === String(number) + ' hodinami')
+ * @ensures dd: implies(key === 'dd' && (withoutSuffix || isFuture), result === String(number) + (number >= 2 && number <= 4 ? ' dny' : ' dní'))
+ * @ensures ddAgo: implies(key === 'dd' && !withoutSuffix && !isFuture, result === String(number) + ' dny')
+ * @ensures MM: implies(key === 'MM' && (withoutSuffix || isFuture), result === String(number) + (number >= 2 && number <= 4 ? ' měsíce' : ' měsíců'))
+ * @ensures MMAgo: implies(key === 'MM' && !withoutSuffix && !isFuture, result === String(number) + ' měsíci')
+ * @ensures yy: implies(key === 'yy' && (withoutSuffix || isFuture), result === String(number) + (number >= 2 && number <= 4 ? ' roky' : ' let'))
+ * @ensures yyAgo: implies(key === 'yy' && !withoutSuffix && !isFuture, result === String(number) + ' lety')
+ */
 function translate(number, withoutSuffix, key, isFuture) {
     var result = number + ' ';
     switch (key) {
@@ -91,6 +117,16 @@ function translate(number, withoutSuffix, key, isFuture) {
     }
 }
 
+/**
+ * @param {int} day
+ * @returns {string | undefined}
+ * @requires 0 <= day && day <= 6
+ * @ensures sunday: (day === 0) === (result !== undefined && result.includes('neděli'))
+ * @ensures vocalised: (day === 3 || day === 4) === (result !== undefined && result.includes('[ve '))
+ * @ensures friday: (day === 5) === (result !== undefined && result.includes('pátek'))
+ * @ensures saturday: (day === 6) === (result !== undefined && result.includes('sobotu'))
+ * @ensures time: result !== undefined && result.endsWith('LT')
+ */
 function nextWeekFormat(day) {
     switch (day) {
         case 0:
@@ -109,6 +145,15 @@ function nextWeekFormat(day) {
     }
 }
 
+/**
+ * @param {int} day
+ * @returns {string | undefined}
+ * @requires 0 <= day && day <= 6
+ * @ensures feminine: (day === 0 || day === 3 || day === 6) === (result !== undefined && result.includes('minulou'))
+ * @ensures neuter: (day === 1 || day === 2) === (result !== undefined && result.includes('minulé'))
+ * @ensures masculine: (day === 4 || day === 5) === (result !== undefined && result.includes('minulý'))
+ * @ensures time: result !== undefined && result.endsWith('LT')
+ */
 function lastWeekFormat(day) {
     switch (day) {
         case 0:

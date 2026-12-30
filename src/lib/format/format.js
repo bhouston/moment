@@ -39,6 +39,13 @@ export function addFormatToken(token, padded, ordinal, callback) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {string}
+ * @ensures literal: implies(input === '[at]', result === 'at')
+ * @ensures escaped: implies(input === '\\D', result === 'D')
+ * @ensures plain: implies(!input.includes('[') && !input.includes('\\'), result === input)
+ */
 function removeFormattingTokens(input) {
     if (/\[[\s\S]/.test(input)) {
         return input.replace(/^\[/, '').replace(/\]$/, '');

@@ -16,6 +16,13 @@ var locales = {},
     // excessively long, hyphen-heavy name without changing resolution for valid locales.
     MAX_LOCALE_SUBTAGS = 50;
 
+/**
+ * @param {readonly string[]} arr1
+ * @param {readonly string[]} arr2
+ * @returns {int}
+ * @ensures range: 0 <= result && result <= arr1.length && result <= arr2.length
+ * @ensures maximal: implies(result < arr1.length && result < arr2.length, arr1[result] !== arr2[result])
+ */
 function commonPrefix(arr1, arr2) {
     var minl = Math.min(arr1.length, arr2.length);
     for (let i = 0; i < minl; i += 1) {
@@ -26,6 +33,12 @@ function commonPrefix(arr1, arr2) {
     return minl;
 }
 
+/**
+ * @param {string} key
+ * @returns {string}
+ * @requires /^[a-z]+$/.test(key) || /^[a-z]+_[a-z]+$/.test(key)
+ * @ensures separator: !result.includes('_')
+ */
 function normalizeLocale(key) {
     return key ? key.toLowerCase().replace('_', '-') : key;
 }
@@ -65,6 +78,11 @@ function chooseLocale(names) {
     return globalLocale;
 }
 
+/**
+ * @param {string} name
+ * @returns {boolean}
+ * @ensures noPath: implies(result, !name.includes('/') && !name.includes('.') && name.length > 0)
+ */
 function isLocaleNameSane(name) {
     // Only canonical locale module names are safe to append to the require path.
     return typeof name === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name);

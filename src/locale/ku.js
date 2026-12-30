@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const symbolMap = {
         1: '١',
         2: '٢',
@@ -16,6 +17,7 @@ const symbolMap = {
         9: '٩',
         0: '٠',
     },
+    /** @type {Record<string, string>} */
     numberMap = {
         '١': '1',
         '٢': '2',
@@ -43,6 +45,15 @@ const symbolMap = {
         'كانونی یەکەم',
     ];
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === 'به‌یانی')
+ * @ensures fromNoon: implies(hour >= 12, result === 'ئێواره‌')
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 12) {
         return 'به‌یانی';
@@ -51,14 +62,32 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'به‌یانی', !result)
+ * @ensures implies(input === 'ئێواره‌', result)
+ */
 function isPM(input) {
     return /ئێواره‌/.test(input);
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '٠' || match === '١' || match === '٢' || match === '٣' || match === '٤' || match === '٥' || match === '٦' || match === '٧' || match === '٨' || match === '٩'
+ * @ensures roundTrip: symbolMap[result] === match
+ */
 function toAsciiDigit(match) {
     return numberMap[match];
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '0' || match === '1' || match === '2' || match === '3' || match === '4' || match === '5' || match === '6' || match === '7' || match === '8' || match === '9'
+ * @ensures roundTrip: numberMap[result] === match
+ */
 function toLocalDigit(match) {
     return symbolMap[match];
 }

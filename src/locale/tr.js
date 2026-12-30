@@ -5,6 +5,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const suffixes = {
     1: "'inci",
     5: "'inci",
@@ -26,6 +27,15 @@ const suffixes = {
     90: "'ıncı",
 };
 
+/**
+ * @param {int} hours
+ * @param {int} minutes
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23 && 0 <= minutes && minutes <= 59
+ * @ensures beforeNoon: implies(hours < 12, result === (isLower ? 'öö' : 'ÖÖ'))
+ * @ensures fromNoon: implies(hours >= 12, result === (isLower ? 'ös' : 'ÖS'))
+ */
 function meridiem(hours, minutes, isLower) {
     if (hours < 12) {
         return isLower ? 'öö' : 'ÖÖ';
@@ -34,10 +44,27 @@ function meridiem(hours, minutes, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'öö', !result)
+ * @ensures implies(input === 'ÖÖ', !result)
+ * @ensures implies(input === 'ös', result)
+ * @ensures implies(input === 'ÖS', result)
+ */
 function isPM(input) {
     return input === 'ös' || input === 'ÖS';
 }
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures date: implies(period === 'D', result === number)
+ * @requires number % 100 !== 40
+ * @ensures known: period === 'd' || period === 'D' || period === 'Do' || period === 'DD' || result === String(number) + "'ıncı" || result === String(number) + "'inci" || result === String(number) + "'nci" || result === String(number) + "'üncü" || result === String(number) + "'ncı" || result === String(number) + "'uncu" || result === String(number) + "'ıncı"
+ */
 function ordinal(number, period) {
     switch (period) {
         case 'd':

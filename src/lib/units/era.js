@@ -126,10 +126,29 @@ export function localeErasParse(eraName, format, strict) {
     }
 }
 
+/**
+ * @param {int} year
+ * @param {int} firstYear
+ * @param {int} offset
+ * @param {int} dir
+ * @returns {int}
+ * @requires Math.abs(year) <= 300000 && Math.abs(firstYear) <= 300000 && 0 <= offset && offset <= 300000 && (dir === 1 || dir === -1)
+ * @ensures first: implies(year === firstYear, result === offset)
+ * @ensures roundTrip: firstYear + (result - offset) * dir === year
+ */
 function eraYearOf(year, firstYear, offset, dir) {
     return (year - firstYear) * dir + offset;
 }
 
+/**
+ * @param {int} eraYear
+ * @param {int} firstYear
+ * @param {int} offset
+ * @param {int} dir
+ * @returns {int}
+ * @requires Math.abs(eraYear) <= 900000 && Math.abs(firstYear) <= 300000 && 0 <= offset && offset <= 300000 && (dir === 1 || dir === -1)
+ * @ensures result === firstYear + (eraYear - offset) * dir
+ */
 function yearOfEraYear(eraYear, firstYear, offset, dir) {
     return firstYear + (eraYear - offset) * dir;
 }

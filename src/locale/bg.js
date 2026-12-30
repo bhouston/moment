@@ -4,6 +4,16 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures teens: implies(number % 100 > 10 && number % 100 < 20, result === String(number) + '-ти')
+ * @ensures first: implies(number % 10 === 1 && number % 100 !== 11, result === String(number) + '-ви')
+ * @ensures second: implies(number % 10 === 2 && number % 100 !== 12, result === String(number) + '-ри')
+ * @ensures seventh: implies((number % 10 === 7 || number % 10 === 8) && number % 100 !== 17 && number % 100 !== 18, result === String(number) + '-ми')
+ * @ensures hundredth: implies(number > 0 && number % 100 === 0, result === String(number) + '-ен')
+ */
 function ordinal(number) {
     var lastDigit = number % 10,
         last2Digits = number % 100;
@@ -24,6 +34,14 @@ function ordinal(number) {
     }
 }
 
+/**
+ * @param {int} day
+ * @returns {string | undefined}
+ * @requires 0 <= day && day <= 6
+ * @ensures feminine: (day === 0 || day === 3 || day === 6) === (result !== undefined && result.includes('Миналата'))
+ * @ensures masculine: (day === 1 || day === 2 || day === 4 || day === 5) === (result !== undefined && result.includes('Миналия'))
+ * @ensures time: result !== undefined && result.endsWith('LT')
+ */
 function lastWeekFormat(day) {
     switch (day) {
         case 0:

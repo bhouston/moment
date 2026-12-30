@@ -5,6 +5,15 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hours
+ * @param {int} minutes
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23 && 0 <= minutes && minutes <= 59
+ * @ensures beforeNoon: implies(hours < 12, result === (isLower ? 'sa' : 'SA'))
+ * @ensures fromNoon: implies(hours >= 12, result === (isLower ? 'ch' : 'CH'))
+ */
 function meridiem(hours, minutes, isLower) {
     if (hours < 12) {
         return isLower ? 'sa' : 'SA';
@@ -13,10 +22,24 @@ function meridiem(hours, minutes, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'sa', !result)
+ * @ensures implies(input === 'SA', !result)
+ * @ensures implies(input === 'ch', result)
+ * @ensures implies(input === 'CH', result)
+ */
 function isPM(input) {
     return /^ch$/i.test(input);
 }
 
+/**
+ * @param {int} number
+ * @returns {number}
+ * @requires 0 <= number
+ * @ensures noMarker: result === number
+ */
 function ordinal(number) {
     return number;
 }

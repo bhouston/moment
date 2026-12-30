@@ -4,6 +4,20 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string | undefined}
+ * @requires 0 <= number
+ * @requires number !== 0
+ * @requires number <= 100
+ * @ensures oneYears: implies(key === 'yy' && withoutSuffix && (number % 100 === 1), result === String(number) + ' leto')
+ * @ensures twoYears: implies(key === 'yy' && withoutSuffix && (number % 100 === 2), result === String(number) + ' leti')
+ * @ensures fewYears: implies(key === 'yy' && withoutSuffix && (number % 100 === 3 || number % 100 === 4), result === String(number) + ' leta')
+ * @ensures manyYears: implies(key === 'yy' && withoutSuffix && (number % 100 === 0 || number % 100 >= 5), result === String(number) + ' let')
+ */
 function processRelativeTime(number, withoutSuffix, key, isFuture) {
     var result = number + ' ';
     switch (key) {
@@ -88,6 +102,15 @@ function processRelativeTime(number, withoutSuffix, key, isFuture) {
     }
 }
 
+/**
+ * @param {int} day
+ * @returns {string | undefined}
+ * @requires 0 <= day && day <= 6
+ * @ensures sunday: (day === 0) === (result !== undefined && result.includes('nedeljo'))
+ * @ensures wednesday: (day === 3) === (result !== undefined && result.includes('sredo'))
+ * @ensures saturday: (day === 6) === (result !== undefined && result.includes('soboto'))
+ * @ensures time: result !== undefined && result.endsWith('LT')
+ */
 function nextWeekFormat(day) {
     switch (day) {
         case 0:
@@ -104,6 +127,14 @@ function nextWeekFormat(day) {
     }
 }
 
+/**
+ * @param {int} day
+ * @returns {string | undefined}
+ * @requires 0 <= day && day <= 6
+ * @ensures feminine: (day === 0 || day === 3 || day === 6) === (result !== undefined && result.includes('prejšnjo'))
+ * @ensures masculine: (day === 1 || day === 2 || day === 4 || day === 5) === (result !== undefined && result.includes('prejšnji'))
+ * @ensures time: result !== undefined && result.endsWith('LT')
+ */
 function lastWeekFormat(day) {
     switch (day) {
         case 0:

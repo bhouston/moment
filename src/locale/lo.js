@@ -4,6 +4,15 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === 'ຕອນເຊົ້າ')
+ * @ensures fromNoon: implies(hour >= 12, result === 'ຕອນແລງ')
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 12) {
         return 'ຕອນເຊົ້າ';
@@ -12,10 +21,22 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'ຕອນເຊົ້າ', !result)
+ * @ensures implies(input === 'ຕອນແລງ', result)
+ */
 function isPM(input) {
     return input === 'ຕອນແລງ';
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures prefix: result === 'ທີ່' + String(number)
+ */
 function ordinal(number) {
     return 'ທີ່' + number;
 }

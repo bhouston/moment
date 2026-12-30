@@ -4,6 +4,13 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hours
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures singular: (result === 'à') === (hours === 0 || hours === 1)
+ * @ensures known: result === 'à' || result === 'às'
+ */
 function article(hours) {
     return hours >= 2 ? 'às' : 'à';
 }

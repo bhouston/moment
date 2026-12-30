@@ -4,6 +4,20 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures ss: implies(key === 'ss', result === String(number) + (withoutSuffix ? ' секунд' : ' секундын'))
+ * @ensures mm: implies(key === 'mm', result === String(number) + (withoutSuffix ? ' минут' : ' минутын'))
+ * @ensures hh: implies(key === 'hh', result === String(number) + (withoutSuffix ? ' цаг' : ' цагийн'))
+ * @ensures dd: implies(key === 'dd', result === String(number) + (withoutSuffix ? ' өдөр' : ' өдрийн'))
+ * @ensures MM: implies(key === 'MM', result === String(number) + (withoutSuffix ? ' сар' : ' сарын'))
+ * @ensures yy: implies(key === 'yy', result === String(number) + (withoutSuffix ? ' жил' : ' жилийн'))
+ */
 function translate(number, withoutSuffix, key, isFuture) {
     switch (key) {
         case 's':
@@ -30,6 +44,15 @@ function translate(number, withoutSuffix, key, isFuture) {
     }
 }
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === 'ҮӨ')
+ * @ensures fromNoon: implies(hour >= 12, result === 'ҮХ')
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 12) {
         return 'ҮӨ';
@@ -38,10 +61,24 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'ҮӨ', !result)
+ * @ensures implies(input === 'ҮХ', result)
+ */
 function isPM(input) {
     return input === 'ҮХ';
 }
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures day: implies(period === 'd' || period === 'D' || period === 'DDD', result === String(number) + ' өдөр')
+ * @ensures plain: implies(period === 'M' || period === 'w', result === number)
+ */
 function ordinal(number, period) {
     switch (period) {
         case 'd':

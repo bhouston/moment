@@ -4,6 +4,14 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} day
+ * @returns {string}
+ * @requires 0 <= day && day <= 6
+ * @ensures masculine: (day === 0 || day === 6) === result.includes('Último')
+ * @ensures feminine: (day === 1 || day === 2 || day === 3 || day === 4 || day === 5) === result.includes('Última')
+ * @ensures time: result.endsWith('LT')
+ */
 function lastWeekFormat(day) {
     return day === 0 || day === 6
         ? '[Último] dddd [às] LT' // Saturday + Sunday

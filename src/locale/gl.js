@@ -4,26 +4,67 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hours
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures one: implies(hours === 1, result.includes(' ' + 'á]') || result.includes('[á'))
+ * @ensures other: implies(hours !== 1, result.includes('ás]'))
+ */
 function sameDayFormat(hours) {
     return '[hoxe ' + (hours !== 1 ? 'ás' : 'á') + '] LT';
 }
 
+/**
+ * @param {int} hours
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures one: implies(hours === 1, result.includes(' ' + 'á]') || result.includes('[á'))
+ * @ensures other: implies(hours !== 1, result.includes('ás]'))
+ */
 function nextDayFormat(hours) {
     return '[mañá ' + (hours !== 1 ? 'ás' : 'á') + '] LT';
 }
 
+/**
+ * @param {int} hours
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures one: implies(hours === 1, result.includes(' ' + 'a]') || result.includes('[a]'))
+ * @ensures other: implies(hours !== 1, result.includes('ás]'))
+ */
 function nextWeekFormat(hours) {
     return 'dddd [' + (hours !== 1 ? 'ás' : 'a') + '] LT';
 }
 
+/**
+ * @param {int} hours
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures one: implies(hours === 1, result.includes(' ' + 'a]') || result.includes('[a]'))
+ * @ensures other: implies(hours !== 1, result.includes('á]'))
+ */
 function lastDayFormat(hours) {
     return '[onte ' + (hours !== 1 ? 'á' : 'a') + '] LT';
 }
 
+/**
+ * @param {int} hours
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures one: implies(hours === 1, result.includes(' ' + 'a]') || result.includes('[a]'))
+ * @ensures other: implies(hours !== 1, result.includes('ás]'))
+ */
 function lastWeekFormat(hours) {
     return '[o] dddd [pasado ' + (hours !== 1 ? 'ás' : 'a') + '] LT';
 }
 
+/**
+ * @param {string} str
+ * @returns {string}
+ * @ensures contraction: implies(str.startsWith('un'), result === 'n' + str)
+ * @ensures other: implies(!str.startsWith('un'), result === 'en ' + str)
+ */
 function future(str) {
     if (str.indexOf('un') === 0) {
         return 'n' + str;

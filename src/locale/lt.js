@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const units = {
     ss: 'sekundė_sekundžių_sekundes',
     m: 'minutė_minutės_minutę',
@@ -17,6 +18,14 @@ const units = {
     y: 'metai_metų_metus',
     yy: 'metai_metų_metus',
 };
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @ensures cases: result === (withoutSuffix ? 'kelios sekundės' : isFuture ? 'kelių sekundžių' : 'kelias sekundes')
+ */
 function translateSeconds(number, withoutSuffix, key, isFuture) {
     if (withoutSuffix) {
         return 'kelios sekundės';
@@ -24,6 +33,15 @@ function translateSeconds(number, withoutSuffix, key, isFuture) {
         return isFuture ? 'kelių sekundžių' : 'kelias sekundes';
     }
 }
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @requires key === 'ss' || key === 'm' || key === 'mm' || key === 'h' || key === 'hh' || key === 'd' || key === 'dd' || key === 'M' || key === 'MM' || key === 'y' || key === 'yy'
+ * @ensures minute: implies(key === 'm', result === (withoutSuffix ? 'minutė' : isFuture ? 'minutės' : 'minutę'))
+ */
 function translateSingular(number, withoutSuffix, key, isFuture) {
     return withoutSuffix
         ? form(key, 0)
@@ -31,13 +49,42 @@ function translateSingular(number, withoutSuffix, key, isFuture) {
           ? form(key, 1)
           : form(key, 2);
 }
+/**
+ * @param {int} number
+ * @returns {boolean}
+ * @requires 0 <= number
+ * @requires number <= 110
+ * @ensures genitive: result === (number % 10 === 0 || (number % 100 > 10 && number % 100 < 20))
+ */
 function special(number) {
     return number % 10 === 0 || (number > 10 && number < 20);
 }
+/**
+ * @param {string} key
+ * @param {int} index
+ * @returns {string}
+ * @requires key === 'ss' || key === 'm' || key === 'mm' || key === 'h' || key === 'hh' || key === 'd' || key === 'dd' || key === 'M' || key === 'MM' || key === 'y' || key === 'yy'
+ * @requires 0 <= index && index < 3
+ * @ensures nominative: implies(key === 'dd' && index === 0, result === 'dienos')
+ * @ensures genitive: implies(key === 'dd' && index === 1, result === 'dienų')
+ * @ensures accusative: implies(key === 'dd' && index === 2, result === 'dienas')
+ * @ensures minute: implies(key === 'm', result === (index === 0 ? 'minutė' : index === 1 ? 'minutės' : 'minutę'))
+ */
 function form(key, index) {
     const cases = units[key].split('_');
     return cases[index];
 }
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @requires key === 'ss' || key === 'm' || key === 'mm' || key === 'h' || key === 'hh' || key === 'd' || key === 'dd' || key === 'M' || key === 'MM' || key === 'y' || key === 'yy'
+ * @requires 0 <= number
+ * @requires number <= 110 && (number % 10 !== 1 || number === 11)
+ * @ensures days: implies(key === 'dd' && withoutSuffix, result === String(number) + (number % 10 === 0 || (number % 100 > 10 && number % 100 < 20) ? ' dienų' : number % 10 === 1 ? ' diena' : ' dienos'))
+ */
 function translate(number, withoutSuffix, key, isFuture) {
     var result = number + ' ';
     if (number === 1) {
@@ -54,6 +101,12 @@ function translate(number, withoutSuffix, key, isFuture) {
         }
     }
 }
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures suffix: result === String(number) + '-oji'
+ */
 function ordinal(number) {
     return number + '-oji';
 }

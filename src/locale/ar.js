@@ -6,6 +6,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const symbolMap = {
         1: '١',
         2: '٢',
@@ -18,6 +19,7 @@ const symbolMap = {
         9: '٩',
         0: '٠',
     },
+    /** @type {Record<string, string>} */
     numberMap = {
         '١': '1',
         '٢': '2',
@@ -105,6 +107,15 @@ const symbolMap = {
         'ديسمبر',
     ];
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === 'ص')
+ * @ensures fromNoon: implies(hour >= 12, result === 'م')
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 12) {
         return 'ص';
@@ -113,18 +124,45 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'ص', !result)
+ * @ensures implies(input === 'م', result)
+ */
 function isPM(input) {
     return 'م' === input;
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '٠' || match === '١' || match === '٢' || match === '٣' || match === '٤' || match === '٥' || match === '٦' || match === '٧' || match === '٨' || match === '٩'
+ * @ensures roundTrip: symbolMap[result] === match
+ */
 function toAsciiDigit(match) {
     return numberMap[match];
 }
 
+/**
+ * @param {string} match
+ * @returns {string}
+ * @requires match === '0' || match === '1' || match === '2' || match === '3' || match === '4' || match === '5' || match === '6' || match === '7' || match === '8' || match === '9'
+ * @ensures roundTrip: numberMap[result] === match
+ */
 function toLocalDigit(match) {
     return symbolMap[match];
 }
 
+/**
+ * @param {int} n
+ * @returns {int}
+ * @requires 0 <= n
+ * @ensures small: implies(n <= 2, result === n)
+ * @ensures few: implies(n % 100 >= 3 && n % 100 <= 10, result === 3)
+ * @ensures many: implies(n % 100 >= 11, result === 4)
+ * @ensures hundreds: implies(n > 2 && n % 100 <= 2, result === 5)
+ */
 function pluralForm(n) {
     return n === 0
         ? 0

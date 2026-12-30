@@ -6,6 +6,20 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures known: result === '凌晨' || result === '早上' || result === '上午' || result === '中午' || result === '下午' || result === '晚上'
+ * @ensures implies(result === '凌晨', hour < 12)
+ * @ensures implies(result === '早上', hour < 12)
+ * @ensures implies(result === '上午', hour < 12)
+ * @ensures implies(result === '中午', (hour >= 11 && hour < 23))
+ * @ensures implies(result === '下午', hour >= 12)
+ * @ensures implies(result === '晚上', hour >= 12)
+ */
 function meridiem(hour, minute, isLower) {
     var hm = hour * 100 + minute;
     if (hm < 600) {
@@ -23,6 +37,20 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {int} hour
+ * @param {string} meridiem
+ * @returns {int | undefined}
+ * @requires 1 <= hour && hour <= 12
+ * @requires meridiem === '凌晨' || meridiem === '早上' || meridiem === '上午' || meridiem === '中午' || meridiem === '下午' || meridiem === '晚上'
+ * @ensures sameHour: result !== undefined && 0 <= result && result <= 23 && result % 12 === hour % 12
+ * @ensures implies(meridiem === '凌晨' && ((hour % 12 >= 0 && hour % 12 <= 5)), result !== undefined && ((result >= 0 && result <= 5)))
+ * @ensures implies(meridiem === '早上' && ((hour % 12 >= 6 && hour % 12 <= 8)), result !== undefined && ((result >= 6 && result <= 8)))
+ * @ensures implies(meridiem === '上午' && ((hour % 12 >= 9 && hour % 12 <= 11)), result !== undefined && ((result >= 9 && result <= 11)))
+ * @ensures implies(meridiem === '中午' && (hour % 12 === 0 || hour % 12 === 11), result !== undefined && ((result >= 11 && result <= 12)))
+ * @ensures implies(meridiem === '下午' && ((hour % 12 >= 0 && hour % 12 <= 5)), result !== undefined && ((result >= 12 && result <= 17)))
+ * @ensures implies(meridiem === '晚上' && ((hour % 12 >= 6 && hour % 12 <= 11)), result !== undefined && ((result >= 18 && result <= 23)))
+ */
 function meridiemHour(hour, meridiem) {
     if (hour === 12) {
         hour = 0;
@@ -36,6 +64,16 @@ function meridiemHour(hour, meridiem) {
     }
 }
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures day: implies(period === 'd' || period === 'D' || period === 'DDD', result === String(number) + '日')
+ * @ensures month: implies(period === 'M', result === String(number) + '月')
+ * @ensures week: implies(period === 'w' || period === 'W', result === String(number) + '週')
+ * @ensures plain: implies(period === 'Q' || period === 'y', result === number)
+ */
 function ordinal(number, period) {
     switch (period) {
         case 'd':

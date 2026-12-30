@@ -44,6 +44,12 @@ var months = [
     weekdaysShort = ['Did', 'Dil', 'Dim', 'Dic', 'Dia', 'Dih', 'Dis'],
     weekdaysMin = ['Dò', 'Lu', 'Mà', 'Ci', 'Ar', 'Ha', 'Sa'];
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures gaelic: result === String(number) + (number === 1 ? 'd' : number % 10 === 2 ? 'na' : 'mh')
+ */
 function ordinal(number) {
     var output = number === 1 ? 'd' : number % 10 === 2 ? 'na' : 'mh';
     return number + output;

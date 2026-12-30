@@ -4,6 +4,18 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hours
+ * @param {int} minutes
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23 && 0 <= minutes && minutes <= 59
+ * @ensures known: result === 'ekuseni' || result === 'emini' || result === 'entsambama' || result === 'ebusuku'
+ * @ensures implies(result === 'ekuseni', hours < 12)
+ * @ensures implies(result === 'emini', (hours >= 11 && hours < 23))
+ * @ensures implies(result === 'entsambama', hours >= 12)
+ * @ensures implies(result === 'ebusuku', hours >= 12)
+ */
 function meridiem(hours, minutes, isLower) {
     if (hours < 11) {
         return 'ekuseni';
@@ -16,6 +28,18 @@ function meridiem(hours, minutes, isLower) {
     }
 }
 
+/**
+ * @param {int} hour
+ * @param {string} meridiem
+ * @returns {int | undefined}
+ * @requires 1 <= hour && hour <= 12
+ * @requires meridiem === 'ekuseni' || meridiem === 'emini' || meridiem === 'entsambama' || meridiem === 'ebusuku'
+ * @ensures sameHour: result !== undefined && 0 <= result && result <= 23 && result % 12 === hour % 12
+ * @ensures implies(meridiem === 'ekuseni' && ((hour % 12 >= 0 && hour % 12 <= 10)), result !== undefined && ((result >= 0 && result <= 10)))
+ * @ensures implies(meridiem === 'emini' && ((hour % 12 >= 0 && hour % 12 <= 2) || hour % 12 === 11), result !== undefined && ((result >= 11 && result <= 14)))
+ * @ensures implies(meridiem === 'entsambama' && ((hour % 12 >= 3 && hour % 12 <= 6)), result !== undefined && ((result >= 15 && result <= 18)))
+ * @ensures implies(meridiem === 'ebusuku' && ((hour % 12 >= 7 && hour % 12 <= 11)), result !== undefined && ((result >= 19 && result <= 23)))
+ */
 function meridiemHour(hour, meridiem) {
     if (hour === 12) {
         hour = 0;

@@ -4,6 +4,15 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === '午前')
+ * @ensures fromNoon: implies(hour >= 12, result === '午後')
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 12) {
         return '午前';
@@ -12,10 +21,25 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === '午前', !result)
+ * @ensures implies(input === '午後', result)
+ */
 function isPM(input) {
     return input === '午後';
 }
 
+/**
+ * @param {int} number
+ * @param {string} period
+ * @returns {string | number}
+ * @requires 0 <= number
+ * @ensures firstYear: implies(period === 'y' && number === 1, result === '元年')
+ * @ensures year: implies(period === 'y' && number !== 1, result === String(number) + '年')
+ * @ensures day: implies(period === 'd' || period === 'D' || period === 'DDD', result === String(number) + '日')
+ */
 function ordinal(number, period) {
     switch (period) {
         case 'y':
@@ -29,6 +53,13 @@ function ordinal(number, period) {
     }
 }
 
+/**
+ * @param {string} input
+ * @param {readonly string[]} match
+ * @returns {number}
+ * @requires match.length > 1
+ * @ensures firstYear: implies(match[1] === '元', result === 1)
+ */
 function eraYearOrdinalParse(input, match) {
     return match[1] === '元' ? 1 : parseInt(match[1] || input, 10);
 }

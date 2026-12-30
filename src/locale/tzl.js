@@ -7,6 +7,15 @@ import moment from '../moment';
 
 // After the year there should be a slash and the amount of years since December 26, 1979 in Roman numerals.
 // This is currently too difficult (maybe even impossible) to add.
+/**
+ * @param {int} hours
+ * @param {int} minutes
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23 && 0 <= minutes && minutes <= 59
+ * @ensures beforeNoon: implies(hours < 12, result === (isLower ? "d'a" : "D'A"))
+ * @ensures fromNoon: implies(hours >= 12, result === (isLower ? "d'o" : "D'O"))
+ */
 function meridiem(hours, minutes, isLower) {
     if (hours > 11) {
         return isLower ? "d'o" : "D'O";
@@ -15,6 +24,14 @@ function meridiem(hours, minutes, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === "d'a", !result)
+ * @ensures implies(input === "D'A", !result)
+ * @ensures implies(input === "d'o", result)
+ * @ensures implies(input === "D'O", result)
+ */
 function isPM(input) {
     return "d'o" === input.toLowerCase();
 }
@@ -70,6 +87,7 @@ export default moment.defineLocale('tzl', {
     },
 });
 
+/** @type {Record<string, string>} */
 const relativeForms = {
         s: 'viensas secunds',
         ss: '%d secunds',
@@ -84,6 +102,7 @@ const relativeForms = {
         y: "'n ar",
         yy: '%d ars',
     },
+    /** @type {Record<string, string>} */
     caseForms = {
         s: "'iensas secunds",
         ss: '%d secunds',
@@ -99,6 +118,22 @@ const relativeForms = {
         yy: '%d ars',
     };
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires key === 's' || key === 'ss' || key === 'm' || key === 'mm' || key === 'h' || key === 'hh' || key === 'd' || key === 'dd' || key === 'M' || key === 'MM' || key === 'y' || key === 'yy'
+ * @ensures d: implies(key === 'd', result === (isFuture || withoutSuffix ? "'n ziua" : "'iensa ziua"))
+ * @ensures ss: implies(key === 'ss', result === String(number) + ' secunds')
+ * @ensures mm: implies(key === 'mm', result === String(number) + ' míuts')
+ * @ensures hh: implies(key === 'hh', result === String(number) + ' þoras')
+ * @ensures dd: implies(key === 'dd', result === String(number) + ' ziuas')
+ * @ensures MM: implies(key === 'MM', result === String(number) + ' mesen')
+ * @ensures yy: implies(key === 'yy', result === String(number) + ' ars')
+ */
 function processRelativeTime(number, withoutSuffix, key, isFuture) {
     var format =
         isFuture || withoutSuffix ? relativeForms[key] : caseForms[key];

@@ -4,6 +4,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const suffixes = {
     1: '-inci',
     5: '-inci',
@@ -25,6 +26,15 @@ const suffixes = {
     90: '-ıncı',
 };
 
+/**
+ * @param {int} hour
+ * @param {int} minute
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hour && hour <= 23 && 0 <= minute && minute <= 59
+ * @ensures beforeNoon: implies(hour < 12, result === 'gecə' || result === 'səhər')
+ * @ensures fromNoon: implies(hour >= 12, result === 'gündüz' || result === 'axşam')
+ */
 function meridiem(hour, minute, isLower) {
     if (hour < 4) {
         return 'gecə';
@@ -37,10 +47,28 @@ function meridiem(hour, minute, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'gecə', !result)
+ * @ensures implies(input === 'səhər', !result)
+ * @ensures implies(input === 'gündüz', result)
+ * @ensures implies(input === 'axşam', result)
+ */
 function isPM(input) {
     return /^(gündüz|axşam)$/.test(input);
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires number % 100 !== 40
+ * @ensures implies(number > 0 && number % 100 === 0, result === String(number) + '-üncü')
+ * @ensures implies(number > 0 && number % 100 === 20, result === String(number) + '-nci')
+ * @ensures implies(number > 0 && number % 100 === 30, result === String(number) + '-uncu')
+ * @ensures known: result === String(number) + '-ıncı' || result === String(number) + '-inci' || result === String(number) + '-nci' || result === String(number) + '-üncü' || result === String(number) + '-ncı' || result === String(number) + '-uncu' || result === String(number) + '-ıncı'
+ */
 function ordinal(number) {
     if (number === 0) {
         // special case for zero

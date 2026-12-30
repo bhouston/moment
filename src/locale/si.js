@@ -5,6 +5,15 @@
 import moment from '../moment';
 
 /*jshint -W100*/
+/**
+ * @param {int} hours
+ * @param {int} minutes
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23 && 0 <= minutes && minutes <= 59
+ * @ensures beforeNoon: implies(hours < 12, result === (isLower ? 'පෙ.ව.' : 'පෙර වරු'))
+ * @ensures fromNoon: implies(hours >= 12, result === (isLower ? 'ප.ව.' : 'පස් වරු'))
+ */
 function meridiem(hours, minutes, isLower) {
     if (hours > 11) {
         return isLower ? 'ප.ව.' : 'පස් වරු';
@@ -13,10 +22,24 @@ function meridiem(hours, minutes, isLower) {
     }
 }
 
+/**
+ * @param {string} input
+ * @returns {boolean}
+ * @ensures implies(input === 'පෙ.ව.', !result)
+ * @ensures implies(input === 'පෙර වරු', !result)
+ * @ensures implies(input === 'ප.ව.', result)
+ * @ensures implies(input === 'පස් වරු', result)
+ */
 function isPM(input) {
     return input === 'ප.ව.' || input === 'පස් වරු';
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @ensures suffix: result === String(number) + ' වැනි'
+ */
 function ordinal(number) {
     return number + ' වැනි';
 }

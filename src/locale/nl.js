@@ -26,6 +26,13 @@ var monthsShortWithDots =
     monthsRegex =
         /^(januari|februari|maart|april|mei|ju[nl]i|augustus|september|oktober|november|december|jan\.?|feb\.?|mrt\.?|apr\.?|ju[nl]\.?|aug\.?|sep\.?|okt\.?|nov\.?|dec\.?)/i;
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires number <= 101
+ * @ensures lastPart: implies(number > 0, result === String(number) + (number % 100 === 0 || number % 100 === 1 || number % 100 === 8 || number % 100 >= 20 ? 'ste' : 'de'))
+ */
 function ordinal(number) {
     return (
         number + (number === 1 || number === 8 || number >= 20 ? 'ste' : 'de')

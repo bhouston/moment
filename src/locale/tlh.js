@@ -17,6 +17,12 @@ const numbersNouns = [
     'Hut',
 ];
 
+/**
+ * @param {string} output
+ * @returns {string}
+ * @ensures day: implies(output.indexOf('jaj') !== -1, result === output.slice(0, -3) + 'leS')
+ * @ensures time: implies(output.indexOf('jaj') === -1 && output.indexOf('jar') === -1 && output.indexOf('DIS') === -1, result === output + ' pIq')
+ */
 function translateFuture(output) {
     var time = output;
     time =
@@ -30,6 +36,12 @@ function translateFuture(output) {
     return time;
 }
 
+/**
+ * @param {string} output
+ * @returns {string}
+ * @ensures day: implies(output.indexOf('jaj') !== -1, result === output.slice(0, -3) + 'Hu’')
+ * @ensures time: implies(output.indexOf('jaj') === -1 && output.indexOf('jar') === -1 && output.indexOf('DIS') === -1, result === output + ' ret')
+ */
 function translatePast(output) {
     var time = output;
     time =
@@ -43,6 +55,21 @@ function translatePast(output) {
     return time;
 }
 
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} string
+ * @param {boolean} isFuture
+ * @returns {string | undefined}
+ * @requires 0 <= number
+ * @requires number < 1000
+ * @ensures ss: implies(string === 'ss', result !== undefined && result.endsWith(' lup'))
+ * @ensures mm: implies(string === 'mm', result !== undefined && result.endsWith(' tup'))
+ * @ensures hh: implies(string === 'hh', result !== undefined && result.endsWith(' rep'))
+ * @ensures dd: implies(string === 'dd', result !== undefined && result.endsWith(' jaj'))
+ * @ensures MM: implies(string === 'MM', result !== undefined && result.endsWith(' jar'))
+ * @ensures yy: implies(string === 'yy', result !== undefined && result.endsWith(' DIS'))
+ */
 function translate(number, withoutSuffix, string, isFuture) {
     var numberNoun = numberAsNoun(number);
     switch (string) {
@@ -61,6 +88,14 @@ function translate(number, withoutSuffix, string, isFuture) {
     }
 }
 
+/**
+ * @param {int} number
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires number < 1000
+ * @ensures zero: implies(number === 0, result === 'pagh')
+ * @ensures positive: implies(number > 0, result !== 'pagh')
+ */
 function numberAsNoun(number) {
     var hundred = Math.floor((number % 1000) / 100),
         ten = Math.floor((number % 100) / 10),

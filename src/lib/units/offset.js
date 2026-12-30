@@ -57,6 +57,17 @@ addParseToken(['Z', 'ZZ'], function (input, array, config) {
 // '-1530'  > ['-15', '30']
 var chunkOffset = /([\+\-]|\d\d)/gi;
 
+/**
+ * @param {string} sign
+ * @param {int} hours
+ * @param {int} minutes
+ * @returns {number | null}
+ * @requires (sign === '+' || sign === '-') && 0 <= hours && hours <= 99 && 0 <= minutes && minutes <= 99
+ * @ensures real: result === null || (-720 <= result && result <= 840)
+ * @ensures minutes: implies(minutes > 59, result === null)
+ * @ensures east: implies(sign === '+' && minutes <= 59 && 60 * hours + minutes <= 840, result === 60 * hours + minutes)
+ * @ensures west: implies(sign === '-' && minutes <= 59 && 60 * hours + minutes <= 720, result === -(60 * hours + minutes))
+ */
 function signedOffset(sign, hours, minutes) {
     var total = hours * 60 + minutes;
 

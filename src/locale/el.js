@@ -11,6 +11,15 @@ function isFunction(input) {
     );
 }
 
+/**
+ * @param {int} hours
+ * @param {int} minutes
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23 && 0 <= minutes && minutes <= 59
+ * @ensures beforeNoon: implies(hours < 12, result === (isLower ? 'πμ' : 'ΠΜ'))
+ * @ensures fromNoon: implies(hours >= 12, result === (isLower ? 'μμ' : 'ΜΜ'))
+ */
 function meridiem(hours, minutes, isLower) {
     if (hours > 11) {
         return isLower ? 'μμ' : 'ΜΜ';
@@ -19,6 +28,14 @@ function meridiem(hours, minutes, isLower) {
     }
 }
 
+/**
+ * @param {int} day
+ * @returns {string}
+ * @requires 0 <= day && day <= 6
+ * @ensures neuter: (day === 6) === result.includes('το προηγούμενο')
+ * @ensures feminine: (day === 0 || day === 1 || day === 2 || day === 3 || day === 4 || day === 5) === result.includes('την προηγούμενη')
+ * @ensures time: result.endsWith('LT')
+ */
 function lastWeekFormat(day) {
     switch (day) {
         case 6:
@@ -28,6 +45,13 @@ function lastWeekFormat(day) {
     }
 }
 
+/**
+ * @param {int} hours
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures one: (result === 'στη') === (hours === 1 || hours === 13)
+ * @ensures known: result === 'στη' || result === 'στις'
+ */
 function article(hours) {
     return hours % 12 === 1 ? 'στη' : 'στις';
 }

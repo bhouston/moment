@@ -5,6 +5,16 @@ import { hooks } from '../utils/hooks';
 import { isMomentInput } from '../utils/is-moment-input';
 import isCalendarSpec from '../utils/is-calendar-spec';
 
+/**
+ * @param {number} diff
+ * @returns {string}
+ * @ensures today: (result === 'sameDay') === (0 <= diff && diff < 1)
+ * @ensures tomorrow: (result === 'nextDay') === (1 <= diff && diff < 2)
+ * @ensures yesterday: (result === 'lastDay') === (-1 <= diff && diff < 0)
+ * @ensures nextSixDays: (result === 'nextWeek') === (2 <= diff && diff < 7)
+ * @ensures lastSixDays: (result === 'lastWeek') === (-6 <= diff && diff < -1)
+ * @ensures invalid: implies(Number.isNaN(diff), result === 'sameElse')
+ */
 function calendarFormatOfDays(diff) {
     return diff < -6
         ? 'sameElse'

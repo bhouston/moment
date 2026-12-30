@@ -6,6 +6,14 @@
 
 import moment from '../moment';
 
+/**
+ * @param {int} hours
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23
+ * @ensures midnight: (result === ' ') === (hours === 0)
+ * @ensures one: (result === "ll'") === (hours === 1)
+ * @ensures other: implies(hours >= 2, result === 'lle ')
+ */
 function articleEnding(hours) {
     return hours > 1 ? 'lle ' : hours === 0 ? ' ' : "ll'";
 }

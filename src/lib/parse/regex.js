@@ -65,6 +65,17 @@ export function getParseRegexForToken(token, config) {
     return regexes[token](config._strict, config._locale);
 }
 
+/**
+ * @param {string} matched
+ * @param {string | undefined} p1
+ * @param {string | undefined} p2
+ * @param {string | undefined} p3
+ * @param {string | undefined} p4
+ * @returns {string | undefined}
+ * @ensures first: implies(p1 !== undefined && p1 !== '', result === p1)
+ * @ensures second: implies(p1 === undefined && p2 !== undefined && p2 !== '', result === p2)
+ * @ensures last: implies(p1 === undefined && p2 === undefined && p3 === undefined, result === p4)
+ */
 function unescapedPart(matched, p1, p2, p3, p4) {
     return p1 || p2 || p3 || p4;
 }
@@ -78,6 +89,11 @@ function unescapeFormat(s) {
     );
 }
 
+/**
+ * @param {string} s
+ * @returns {string}
+ * @ensures plain: implies(/^[a-zA-Z0-9]*$/.test(s), result === s)
+ */
 export function regexEscape(s) {
     return s.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
 }

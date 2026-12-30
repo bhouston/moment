@@ -11,6 +11,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const relativeForms = {
         s: 'çend sanîye',
         ss: '%d sanîye',
@@ -27,6 +28,7 @@ const relativeForms = {
         y: 'salek',
         yy: '%d sal',
     },
+    /** @type {Record<string, string>} */
     caseForms = {
         s: 'çend sanîyeyan',
         ss: '%d sanîyeyan',
@@ -44,6 +46,27 @@ const relativeForms = {
         yy: '%d salan',
     };
 
+/**
+ * @param {int} num
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @param {boolean} isFuture
+ * @returns {string}
+ * @requires 0 <= num
+ * @requires key === 's' || key === 'ss' || key === 'm' || key === 'mm' || key === 'h' || key === 'hh' || key === 'd' || key === 'dd' || key === 'w' || key === 'ww' || key === 'M' || key === 'MM' || key === 'y' || key === 'yy'
+ * @ensures d: implies(key === 'd', result === (withoutSuffix ? 'rojek' : 'rojekê'))
+ * @ensures ss: implies(key === 'ss' && withoutSuffix, result === String(num) + ' sanîye')
+ * @ensures mm: implies(key === 'mm' && withoutSuffix, result === String(num) + ' deqîqe')
+ * @ensures hh: implies(key === 'hh' && withoutSuffix, result === String(num) + ' saet')
+ * @ensures hhCase: implies(key === 'hh' && !withoutSuffix, result === String(num) + ' saetan')
+ * @ensures dd: implies(key === 'dd' && withoutSuffix, result === String(num) + ' roj')
+ * @ensures ddCase: implies(key === 'dd' && !withoutSuffix, result === String(num) + ' rojan')
+ * @ensures ww: implies(key === 'ww' && withoutSuffix, result === String(num) + ' hefte')
+ * @ensures MM: implies(key === 'MM' && withoutSuffix, result === String(num) + ' meh')
+ * @ensures MMCase: implies(key === 'MM' && !withoutSuffix, result === String(num) + ' mehan')
+ * @ensures yy: implies(key === 'yy' && withoutSuffix, result === String(num) + ' sal')
+ * @ensures yyCase: implies(key === 'yy' && !withoutSuffix, result === String(num) + ' salan')
+ */
 function processRelativeTime(num, withoutSuffix, key, isFuture) {
     var format = withoutSuffix ? relativeForms[key] : caseForms[key];
 
@@ -57,6 +80,14 @@ function processRelativeTime(num, withoutSuffix, key, isFuture) {
 //     return num == 0 || num % 10 == 1 ? 'ê'
 //                         : (num > 10 && num % 10 == 0 ? 'î' : 'an');
 // }
+/**
+ * @param {int} num
+ * @returns {string}
+ * @requires 0 <= num
+ * @ensures fifty: implies(String(num).endsWith('50'), result === 'yê')
+ * @ensures teens: implies(String(num).endsWith('12') || String(num).endsWith('13'), result === 'ê')
+ * @ensures known: result === 'yê' || result === 'ê'
+ */
 function ezafeNumSuffix(num) {
     var text = '' + num,
         l = text.substring(text.length - 1),
@@ -69,6 +100,15 @@ function ezafeNumSuffix(num) {
     return 'ê';
 }
 
+/**
+ * @param {int} hours
+ * @param {int} minutes
+ * @param {boolean} isLower
+ * @returns {string}
+ * @requires 0 <= hours && hours <= 23 && 0 <= minutes && minutes <= 59
+ * @ensures beforeNoon: implies(hours < 12, result === (isLower ? 'bn' : 'BN'))
+ * @ensures fromNoon: implies(hours >= 12, result === (isLower ? 'pn' : 'PN'))
+ */
 function meridiem(hours, minutes, isLower) {
     if (hours < 12) {
         return isLower ? 'bn' : 'BN';
@@ -77,6 +117,14 @@ function meridiem(hours, minutes, isLower) {
     }
 }
 
+/**
+ * @param {int} num
+ * @param {string} period
+ * @returns {string}
+ * @requires 0 <= num
+ * @ensures week: implies(period === 'w' || period === 'W' || period === 'M', result === String(num) + '.')
+ * @ensures day: implies(period === 'D' || period === 'DDD', result === String(num) + 'yê' || result === String(num) + 'ê')
+ */
 function ordinal(num, period) {
     var p = period.toLowerCase();
     if (p.includes('w') || p.includes('m')) return num + '.';

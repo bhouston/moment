@@ -5,6 +5,7 @@
 
 import moment from '../moment';
 
+/** @type {Record<string, string>} */
 const units = {
     ss: 'sekundes_sekundēm_sekunde_sekundes',
     m: 'minūtes_minūtēm_minūte_minūtes',
@@ -21,6 +22,15 @@ const units = {
 /**
  * @param withoutSuffix boolean true = a length of time; false = before/after a period of time.
  */
+/**
+ * @param {readonly string[]} forms
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @returns {string}
+ * @requires 0 <= number && forms.length === 4
+ * @ensures singular: implies(number % 10 === 1 && number % 100 !== 11, result === forms[withoutSuffix ? 2 : 0])
+ * @ensures plural: implies(!(number % 10 === 1 && number % 100 !== 11), result === forms[withoutSuffix ? 3 : 1])
+ */
 function format(forms, number, withoutSuffix) {
     if (withoutSuffix) {
         // E.g. "21 minūte", "3 minūtes".
@@ -31,14 +41,41 @@ function format(forms, number, withoutSuffix) {
         return number % 10 === 1 && number % 100 !== 11 ? forms[0] : forms[1];
     }
 }
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires key === 'ss' || key === 'mm' || key === 'hh' || key === 'dd' || key === 'MM' || key === 'yy'
+ * @ensures day: implies(key === 'dd' && withoutSuffix && number % 10 === 1 && number % 100 !== 11, result === String(number) + ' diena')
+ * @ensures days: implies(key === 'dd' && withoutSuffix && !(number % 10 === 1 && number % 100 !== 11), result === String(number) + ' dienas')
+ * @ensures inDays: implies(key === 'dd' && !withoutSuffix && !(number % 10 === 1 && number % 100 !== 11), result === String(number) + ' dienām')
+ */
 function relativeTimeWithPlural(number, withoutSuffix, key) {
     const forms = units[key].split('_');
     return String(number) + ' ' + format(forms, number, withoutSuffix);
 }
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @param {string} key
+ * @returns {string}
+ * @requires 0 <= number
+ * @requires number === 1 && (key === 'm' || key === 'h' || key === 'd' || key === 'M' || key === 'y')
+ * @ensures nominative: implies(key === 'm' && withoutSuffix, result === 'minūte')
+ * @ensures genitive: implies(key === 'm' && !withoutSuffix, result === 'minūtes')
+ */
 function relativeTimeWithSingular(number, withoutSuffix, key) {
     const forms = units[key].split('_');
     return format(forms, number, withoutSuffix);
 }
+/**
+ * @param {int} number
+ * @param {boolean} withoutSuffix
+ * @returns {string}
+ * @ensures dative: result === (withoutSuffix ? 'dažas sekundes' : 'dažām sekundēm')
+ */
 function relativeSeconds(number, withoutSuffix) {
     return withoutSuffix ? 'dažas sekundes' : 'dažām sekundēm';
 }

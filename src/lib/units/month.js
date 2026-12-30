@@ -21,6 +21,16 @@ import { createUTC } from '../create/utc';
 import getParsingFlags from '../create/parsing-flags';
 import { isLeapYear } from '../utils/is-leap-year';
 
+/**
+ * @param {int} year
+ * @param {int} month
+ * @returns {int}
+ * @requires Math.abs(year) <= 1000000 && Math.abs(month) <= 1000000
+ * @ensures 28 <= result && result <= 31
+ * @ensures implies(month === 1, result === (year % 400 === 0 || (year % 4 === 0 && year % 100 !== 0) ? 29 : 28))
+ * @ensures implies(month === 3 || month === 5 || month === 8 || month === 10, result === 30)
+ * @ensures implies(month === 0 || month === 2 || month === 4 || month === 6 || month === 7 || month === 9 || month === 11, result === 31)
+ */
 export function daysInMonth(year, month) {
     if (isNaN(year) || isNaN(month)) {
         return NaN;
@@ -318,6 +328,13 @@ export function monthsRegex(isStrict) {
     }
 }
 
+/**
+ * @param {string} a
+ * @param {string} b
+ * @returns {int}
+ * @ensures (result < 0) === (a.length > b.length)
+ * @ensures (result > 0) === (a.length < b.length)
+ */
 function cmpLenRev(a, b) {
     return b.length - a.length;
 }
