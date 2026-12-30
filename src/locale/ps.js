@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '۱',
         2: '۲',
         3: '۳',
@@ -62,41 +62,57 @@ var symbolMap = {
         /^دسمبر$/i,
     ],
     monthsRegex =
-        /^(جنوري|فبروري|فېبروري|مارچ|اپریل|مۍ|جون|جولای|اګست|سپتمبر|سېپتمبر|اکتوبر|نومبر|دسمبر)/i;
+        /^(جنوري|فبروري|فېبروري|مارچ|اپریل|مۍ|جون|جولای|اګست|سپتمبر|سېپتمبر|اکتوبر|نومبر|دسمبر)/i,
+    futureForms = {
+        s: 'څو ثانيو',
+        ss: '%d ثانيو',
+        m: 'يوه دقيقه',
+        mm: '%d دقيقو',
+        h: 'يو ساعت',
+        hh: '%d ساعتو',
+        d: 'يوه ورځ',
+        dd: '%d ورځو',
+        M: 'يوه مياشت',
+        MM: '%d مياشتو',
+        y: 'يو کال',
+        yy: '%d کالونو',
+    },
+    otherForms = {
+        s: 'څو ثانيې',
+        ss: '%d ثانيې',
+        m: 'يوه دقيقه',
+        mm: '%d دقيقې',
+        h: 'يو ساعت',
+        hh: '%d ساعتونه',
+        d: 'يوه ورځ',
+        dd: '%d ورځې',
+        M: 'يوه مياشت',
+        MM: '%d مياشتې',
+        y: 'يو کال',
+        yy: '%d کاله',
+    };
 
 function relativeTime(number, withoutSuffix, key, isFuture) {
     var format =
-        isFuture && !withoutSuffix
-            ? {
-                  s: 'څو ثانيو',
-                  ss: '%d ثانيو',
-                  m: 'يوه دقيقه',
-                  mm: '%d دقيقو',
-                  h: 'يو ساعت',
-                  hh: '%d ساعتو',
-                  d: 'يوه ورځ',
-                  dd: '%d ورځو',
-                  M: 'يوه مياشت',
-                  MM: '%d مياشتو',
-                  y: 'يو کال',
-                  yy: '%d کالونو',
-              }
-            : {
-                  s: 'څو ثانيې',
-                  ss: '%d ثانيې',
-                  m: 'يوه دقيقه',
-                  mm: '%d دقيقې',
-                  h: 'يو ساعت',
-                  hh: '%d ساعتونه',
-                  d: 'يوه ورځ',
-                  dd: '%d ورځې',
-                  M: 'يوه مياشت',
-                  MM: '%d مياشتې',
-                  y: 'يو کال',
-                  yy: '%d کاله',
-              };
+        isFuture && !withoutSuffix ? futureForms[key] : otherForms[key];
 
-    return format[key].replace('%d', number);
+    return format.replace('%d', String(number));
+}
+
+function meridiem(hour) {
+    return hour < 12 ? 'غ.م' : 'غ.و.';
+}
+
+function isPM(input) {
+    return input === 'غ.و.';
+}
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
 }
 
 export default moment.defineLocale('ps', {
@@ -124,12 +140,8 @@ export default moment.defineLocale('ps', {
         LLLL: 'dddd D, MMMM, YYYY [په] H:mm',
     },
     meridiemParse: /غ\.م|غ\.و\./,
-    isPM: function (input) {
-        return input === 'غ.و.';
-    },
-    meridiem: function (hour) {
-        return hour < 12 ? 'غ.م' : 'غ.و.';
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[نن په] LT',
         nextDay: '[سبا په] LT',
@@ -155,18 +167,10 @@ export default moment.defineLocale('ps', {
         yy: relativeTime,
     },
     preparse: function (string) {
-        return string
-            .replace(/[۰-۹]/g, function (match) {
-                return numberMap[match];
-            })
-            .replace(/،/g, ',');
+        return string.replace(/[۰-۹]/g, toAsciiDigit).replace(/،/g, ',');
     },
     postformat: function (string) {
-        return string
-            .replace(/\d/g, function (match) {
-                return symbolMap[match];
-            })
-            .replace(/,/g, '،');
+        return string.replace(/\d/g, toLocalDigit).replace(/,/g, '،');
     },
     dayOfMonthOrdinalParse: /\d{1,2}/,
     ordinal: '%d',

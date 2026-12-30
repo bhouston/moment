@@ -4,6 +4,24 @@
 
 import moment from '../moment';
 
+function ordinal(number, period) {
+    switch (period) {
+        // Words with masculine grammatical gender: mois, trimestre, jour
+        default:
+        case 'M':
+        case 'Q':
+        case 'D':
+        case 'DDD':
+        case 'd':
+            return number + (number === 1 ? 'er' : 'e');
+
+        // Words with feminine grammatical gender: semaine
+        case 'w':
+        case 'W':
+            return number + (number === 1 ? 're' : 'e');
+    }
+}
+
 export default moment.defineLocale('fr-ca', {
     months: 'janvier_février_mars_avril_mai_juin_juillet_août_septembre_octobre_novembre_décembre'.split(
         '_'
@@ -50,21 +68,5 @@ export default moment.defineLocale('fr-ca', {
         yy: '%d ans',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(er|e)/,
-    ordinal: function (number, period) {
-        switch (period) {
-            // Words with masculine grammatical gender: mois, trimestre, jour
-            default:
-            case 'M':
-            case 'Q':
-            case 'D':
-            case 'DDD':
-            case 'd':
-                return number + (number === 1 ? 'er' : 'e');
-
-            // Words with feminine grammatical gender: semaine
-            case 'w':
-            case 'W':
-                return number + (number === 1 ? 're' : 'e');
-        }
-    },
+    ordinal: ordinal,
 });

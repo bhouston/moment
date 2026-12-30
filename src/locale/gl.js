@@ -4,6 +4,33 @@
 
 import moment from '../moment';
 
+function sameDayFormat(hours) {
+    return '[hoxe ' + (hours !== 1 ? 'ás' : 'á') + '] LT';
+}
+
+function nextDayFormat(hours) {
+    return '[mañá ' + (hours !== 1 ? 'ás' : 'á') + '] LT';
+}
+
+function nextWeekFormat(hours) {
+    return 'dddd [' + (hours !== 1 ? 'ás' : 'a') + '] LT';
+}
+
+function lastDayFormat(hours) {
+    return '[onte ' + (hours !== 1 ? 'á' : 'a') + '] LT';
+}
+
+function lastWeekFormat(hours) {
+    return '[o] dddd [pasado ' + (hours !== 1 ? 'ás' : 'a') + '] LT';
+}
+
+function future(str) {
+    if (str.indexOf('un') === 0) {
+        return 'n' + str;
+    }
+    return 'en ' + str;
+}
+
 export default moment.defineLocale('gl', {
     months: 'xaneiro_febreiro_marzo_abril_maio_xuño_xullo_agosto_setembro_outubro_novembro_decembro'.split(
         '_'
@@ -27,31 +54,24 @@ export default moment.defineLocale('gl', {
     },
     calendar: {
         sameDay: function () {
-            return '[hoxe ' + (this.hours() !== 1 ? 'ás' : 'á') + '] LT';
+            return sameDayFormat(this.hours());
         },
         nextDay: function () {
-            return '[mañá ' + (this.hours() !== 1 ? 'ás' : 'á') + '] LT';
+            return nextDayFormat(this.hours());
         },
         nextWeek: function () {
-            return 'dddd [' + (this.hours() !== 1 ? 'ás' : 'a') + '] LT';
+            return nextWeekFormat(this.hours());
         },
         lastDay: function () {
-            return '[onte ' + (this.hours() !== 1 ? 'á' : 'a') + '] LT';
+            return lastDayFormat(this.hours());
         },
         lastWeek: function () {
-            return (
-                '[o] dddd [pasado ' + (this.hours() !== 1 ? 'ás' : 'a') + '] LT'
-            );
+            return lastWeekFormat(this.hours());
         },
         sameElse: 'L',
     },
     relativeTime: {
-        future: function (str) {
-            if (str.indexOf('un') === 0) {
-                return 'n' + str;
-            }
-            return 'en ' + str;
-        },
+        future: future,
         past: 'hai %s',
         s: 'uns segundos',
         ss: '%d segundos',

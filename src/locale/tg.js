@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var suffixes = {
+const suffixes = {
     0: '-ум',
     1: '-ум',
     2: '-юм',
@@ -28,6 +28,41 @@ var suffixes = {
     90: '-ум',
     100: '-ум',
 };
+
+function meridiem(hour, minute, isLower) {
+    if (hour < 4) {
+        return 'шаб';
+    } else if (hour < 11) {
+        return 'субҳ';
+    } else if (hour < 16) {
+        return 'рӯз';
+    } else if (hour < 19) {
+        return 'бегоҳ';
+    } else {
+        return 'шаб';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'шаб') {
+        return hour < 4 ? hour : hour + 12;
+    } else if (meridiem === 'субҳ') {
+        return hour;
+    } else if (meridiem === 'рӯз') {
+        return hour >= 11 ? hour : hour + 12;
+    } else if (meridiem === 'бегоҳ') {
+        return hour + 12;
+    }
+}
+
+function ordinal(number) {
+    var a = number % 10,
+        b = number >= 100 ? 100 : -1;
+    return number + (suffixes[number] || suffixes[a] || suffixes[b]);
+}
 
 export default moment.defineLocale('tg', {
     months: {
@@ -77,39 +112,10 @@ export default moment.defineLocale('tg', {
         yy: '%d сол',
     },
     meridiemParse: /шаб|субҳ|рӯз|бегоҳ/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'шаб') {
-            return hour < 4 ? hour : hour + 12;
-        } else if (meridiem === 'субҳ') {
-            return hour;
-        } else if (meridiem === 'рӯз') {
-            return hour >= 11 ? hour : hour + 12;
-        } else if (meridiem === 'бегоҳ') {
-            return hour + 12;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 4) {
-            return 'шаб';
-        } else if (hour < 11) {
-            return 'субҳ';
-        } else if (hour < 16) {
-            return 'рӯз';
-        } else if (hour < 19) {
-            return 'бегоҳ';
-        } else {
-            return 'шаб';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     dayOfMonthOrdinalParse: /\d{1,2}-(ум|юм)/,
-    ordinal: function (number) {
-        var a = number % 10,
-            b = number >= 100 ? 100 : null;
-        return number + (suffixes[number] || suffixes[a] || suffixes[b]);
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 7, // The week that contains Jan 1th is the first week of the year.

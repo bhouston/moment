@@ -109,6 +109,16 @@ export function configFromStringAndFormat(config) {
     checkOverflow(config);
 }
 
+function hourOf24(hour, isPm) {
+    if (isPm && hour < 12) {
+        hour += 12;
+    }
+    if (!isPm && hour === 12) {
+        hour = 0;
+    }
+    return hour;
+}
+
 function meridiemFixWrap(locale, hour, meridiem) {
     var isPm;
 
@@ -121,13 +131,7 @@ function meridiemFixWrap(locale, hour, meridiem) {
     } else if (locale.isPM != null) {
         // Fallback
         isPm = locale.isPM(meridiem);
-        if (isPm && hour < 12) {
-            hour += 12;
-        }
-        if (!isPm && hour === 12) {
-            hour = 0;
-        }
-        return hour;
+        return hourOf24(hour, isPm);
     } else {
         // this is not supposed to happen
         return hour;

@@ -17,12 +17,24 @@ import getParsingFlags from '../create/parsing-flags';
 
 // FORMATTING
 
+function hourOf12(hours) {
+    return hours % 12 || 12;
+}
+
+function hourFrom1(hours) {
+    return hours || 24;
+}
+
+function hourOfK(k) {
+    return k === 24 ? 0 : k;
+}
+
 function hFormat() {
-    return this.hours() % 12 || 12;
+    return hourOf12(this.hours());
 }
 
 function kFormat() {
-    return this.hours() || 24;
+    return hourFrom1(this.hours());
 }
 
 addFormatToken('H', ['HH', 2], 0, 'hour');
@@ -90,8 +102,7 @@ addRegexToken('Hmmss', match5to6);
 
 addParseToken(['H', 'HH'], HOUR);
 addParseToken(['k', 'kk'], function (input, array, config) {
-    var kInput = toInt(input);
-    array[HOUR] = kInput === 24 ? 0 : kInput;
+    array[HOUR] = hourOfK(toInt(input));
 });
 addParseToken(['a', 'A'], function (input, array, config) {
     config._isPm = config._locale.isPM(input);
@@ -131,9 +142,7 @@ addParseToken('Hmmss', function (input, array, config) {
 // LOCALES
 
 export function localeIsPM(input) {
-    // IE8 Quirks Mode & IE7 Standards Mode do not allow accessing strings like arrays
-    // Using charAt should be more compatible.
-    return (input + '').toLowerCase().charAt(0) === 'p';
+    return /^p/i.test(input + '');
 }
 
 export var defaultLocaleMeridiemParse = /[ap]\.?m?\.?/i,

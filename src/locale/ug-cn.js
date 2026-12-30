@@ -4,6 +4,62 @@
 
 import moment from '../moment';
 
+function meridiem(hour, minute, isLower) {
+    var hm = hour * 100 + minute;
+    if (hm < 600) {
+        return 'يېرىم كېچە';
+    } else if (hm < 900) {
+        return 'سەھەر';
+    } else if (hm < 1130) {
+        return 'چۈشتىن بۇرۇن';
+    } else if (hm < 1230) {
+        return 'چۈش';
+    } else if (hm < 1800) {
+        return 'چۈشتىن كېيىن';
+    } else {
+        return 'كەچ';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (
+        meridiem === 'يېرىم كېچە' ||
+        meridiem === 'سەھەر' ||
+        meridiem === 'چۈشتىن بۇرۇن'
+    ) {
+        return hour;
+    } else if (meridiem === 'چۈشتىن كېيىن' || meridiem === 'كەچ') {
+        return hour + 12;
+    } else {
+        return hour >= 11 ? hour : hour + 12;
+    }
+}
+
+function postformat(string) {
+    return string.replace(/,/g, '،');
+}
+
+function preparse(string) {
+    return string.replace(/،/g, ',');
+}
+
+function ordinal(number, period) {
+    switch (period) {
+        case 'd':
+        case 'D':
+        case 'DDD':
+            return number + '-كۈنى';
+        case 'w':
+        case 'W':
+            return number + '-ھەپتە';
+        default:
+            return number;
+    }
+}
+
 export default moment.defineLocale('ug-cn', {
     months: 'يانۋار_فېۋرال_مارت_ئاپرېل_ماي_ئىيۇن_ئىيۇل_ئاۋغۇست_سېنتەبىر_ئۆكتەبىر_نويابىر_دېكابىر'.split(
         '_'
@@ -26,38 +82,8 @@ export default moment.defineLocale('ug-cn', {
         LLLL: 'dddd، YYYY-يىلىM-ئاينىڭD-كۈنى، HH:mm',
     },
     meridiemParse: /يېرىم كېچە|سەھەر|چۈشتىن بۇرۇن|چۈش|چۈشتىن كېيىن|كەچ/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (
-            meridiem === 'يېرىم كېچە' ||
-            meridiem === 'سەھەر' ||
-            meridiem === 'چۈشتىن بۇرۇن'
-        ) {
-            return hour;
-        } else if (meridiem === 'چۈشتىن كېيىن' || meridiem === 'كەچ') {
-            return hour + 12;
-        } else {
-            return hour >= 11 ? hour : hour + 12;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        var hm = hour * 100 + minute;
-        if (hm < 600) {
-            return 'يېرىم كېچە';
-        } else if (hm < 900) {
-            return 'سەھەر';
-        } else if (hm < 1130) {
-            return 'چۈشتىن بۇرۇن';
-        } else if (hm < 1230) {
-            return 'چۈش';
-        } else if (hm < 1800) {
-            return 'چۈشتىن كېيىن';
-        } else {
-            return 'كەچ';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[بۈگۈن سائەت] LT',
         nextDay: '[ئەتە سائەت] LT',
@@ -84,25 +110,9 @@ export default moment.defineLocale('ug-cn', {
     },
 
     dayOfMonthOrdinalParse: /\d{1,2}(-كۈنى|-ئاي|-ھەپتە)/,
-    ordinal: function (number, period) {
-        switch (period) {
-            case 'd':
-            case 'D':
-            case 'DDD':
-                return number + '-كۈنى';
-            case 'w':
-            case 'W':
-                return number + '-ھەپتە';
-            default:
-                return number;
-        }
-    },
-    preparse: function (string) {
-        return string.replace(/،/g, ',');
-    },
-    postformat: function (string) {
-        return string.replace(/,/g, '،');
-    },
+    ordinal: ordinal,
+    preparse: preparse,
+    postformat: postformat,
     week: {
         // GB/T 7408-1994《数据元和交换格式·信息交换·日期和时间表示法》与ISO 8601:1988等效
         dow: 1, // Monday is the first day of the week.

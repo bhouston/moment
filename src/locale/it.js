@@ -6,6 +6,10 @@
 
 import moment from '../moment';
 
+function articleEnding(hours) {
+    return hours > 1 ? 'lle ' : hours === 0 ? ' ' : "ll'";
+}
+
 export default moment.defineLocale('it', {
     months: 'gennaio_febbraio_marzo_aprile_maggio_giugno_luglio_agosto_settembre_ottobre_novembre_dicembre'.split(
         '_'
@@ -26,53 +30,29 @@ export default moment.defineLocale('it', {
     },
     calendar: {
         sameDay: function () {
-            return (
-                '[Oggi a' +
-                (this.hours() > 1 ? 'lle ' : this.hours() === 0 ? ' ' : "ll'") +
-                ']LT'
-            );
+            return '[Oggi a' + articleEnding(this.hours()) + ']LT';
         },
         nextDay: function () {
-            return (
-                '[Domani a' +
-                (this.hours() > 1 ? 'lle ' : this.hours() === 0 ? ' ' : "ll'") +
-                ']LT'
-            );
+            return '[Domani a' + articleEnding(this.hours()) + ']LT';
         },
         nextWeek: function () {
-            return (
-                'dddd [a' +
-                (this.hours() > 1 ? 'lle ' : this.hours() === 0 ? ' ' : "ll'") +
-                ']LT'
-            );
+            return 'dddd [a' + articleEnding(this.hours()) + ']LT';
         },
         lastDay: function () {
-            return (
-                '[Ieri a' +
-                (this.hours() > 1 ? 'lle ' : this.hours() === 0 ? ' ' : "ll'") +
-                ']LT'
-            );
+            return '[Ieri a' + articleEnding(this.hours()) + ']LT';
         },
         lastWeek: function () {
             switch (this.day()) {
                 case 0:
                     return (
                         '[La scorsa] dddd [a' +
-                        (this.hours() > 1
-                            ? 'lle '
-                            : this.hours() === 0
-                              ? ' '
-                              : "ll'") +
+                        articleEnding(this.hours()) +
                         ']LT'
                     );
                 default:
                     return (
                         '[Lo scorso] dddd [a' +
-                        (this.hours() > 1
-                            ? 'lle '
-                            : this.hours() === 0
-                              ? ' '
-                              : "ll'") +
+                        articleEnding(this.hours()) +
                         ']LT'
                     );
             }

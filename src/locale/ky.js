@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var suffixes = {
+const suffixes = {
     0: '-чү',
     1: '-чи',
     2: '-чи',
@@ -26,6 +26,12 @@ var suffixes = {
     90: '-чу',
     100: '-чү',
 };
+
+function ordinal(number) {
+    var a = number % 10,
+        b = number >= 100 ? 100 : -1;
+    return number + (suffixes[number] || suffixes[a] || suffixes[b]);
+}
 
 export default moment.defineLocale('ky', {
     months: 'январь_февраль_март_апрель_май_июнь_июль_август_сентябрь_октябрь_ноябрь_декабрь'.split(
@@ -72,11 +78,7 @@ export default moment.defineLocale('ky', {
         yy: '%d жыл',
     },
     dayOfMonthOrdinalParse: /\d{1,2}-(чи|чы|чү|чу)/,
-    ordinal: function (number) {
-        var a = number % 10,
-            b = number >= 100 ? 100 : null;
-        return number + (suffixes[number] || suffixes[a] || suffixes[b]);
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 7, // The week that contains Jan 7th is the first week of the year.

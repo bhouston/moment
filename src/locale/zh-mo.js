@@ -6,6 +6,52 @@
 
 import moment from '../moment';
 
+function meridiem(hour, minute, isLower) {
+    var hm = hour * 100 + minute;
+    if (hm < 600) {
+        return '凌晨';
+    } else if (hm < 900) {
+        return '早上';
+    } else if (hm < 1130) {
+        return '上午';
+    } else if (hm < 1230) {
+        return '中午';
+    } else if (hm < 1800) {
+        return '下午';
+    } else {
+        return '晚上';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === '凌晨' || meridiem === '早上' || meridiem === '上午') {
+        return hour;
+    } else if (meridiem === '中午') {
+        return hour >= 11 ? hour : hour + 12;
+    } else if (meridiem === '下午' || meridiem === '晚上') {
+        return hour + 12;
+    }
+}
+
+function ordinal(number, period) {
+    switch (period) {
+        case 'd':
+        case 'D':
+        case 'DDD':
+            return number + '日';
+        case 'M':
+            return number + '月';
+        case 'w':
+        case 'W':
+            return number + '週';
+        default:
+            return number;
+    }
+}
+
 export default moment.defineLocale('zh-mo', {
     months: '一月_二月_三月_四月_五月_六月_七月_八月_九月_十月_十一月_十二月'.split(
         '_'
@@ -29,34 +75,8 @@ export default moment.defineLocale('zh-mo', {
         llll: 'YYYY年M月D日dddd HH:mm',
     },
     meridiemParse: /凌晨|早上|上午|中午|下午|晚上/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === '凌晨' || meridiem === '早上' || meridiem === '上午') {
-            return hour;
-        } else if (meridiem === '中午') {
-            return hour >= 11 ? hour : hour + 12;
-        } else if (meridiem === '下午' || meridiem === '晚上') {
-            return hour + 12;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        var hm = hour * 100 + minute;
-        if (hm < 600) {
-            return '凌晨';
-        } else if (hm < 900) {
-            return '早上';
-        } else if (hm < 1130) {
-            return '上午';
-        } else if (hm < 1230) {
-            return '中午';
-        } else if (hm < 1800) {
-            return '下午';
-        } else {
-            return '晚上';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[今天] LT',
         nextDay: '[明天] LT',
@@ -66,21 +86,7 @@ export default moment.defineLocale('zh-mo', {
         sameElse: 'L',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(日|月|週)/,
-    ordinal: function (number, period) {
-        switch (period) {
-            case 'd':
-            case 'D':
-            case 'DDD':
-                return number + '日';
-            case 'M':
-                return number + '月';
-            case 'w':
-            case 'W':
-                return number + '週';
-            default:
-                return number;
-        }
-    },
+    ordinal: ordinal,
     relativeTime: {
         future: '%s內',
         past: '%s前',

@@ -26,6 +26,10 @@ var monthsShortDot =
     monthsRegex =
         /^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|ene\.?|feb\.?|mar\.?|abr\.?|may\.?|jun\.?|jul\.?|ago\.?|sep\.?|oct\.?|nov\.?|dic\.?)/i;
 
+function articleEnding(hours) {
+    return hours !== 1 ? 's' : '';
+}
+
 export default moment.defineLocale('es-mx', {
     months: 'enero_febrero_marzo_abril_mayo_junio_julio_agosto_septiembre_octubre_noviembre_diciembre'.split(
         '_'
@@ -62,22 +66,20 @@ export default moment.defineLocale('es-mx', {
     },
     calendar: {
         sameDay: function () {
-            return '[hoy a la' + (this.hours() !== 1 ? 's' : '') + '] LT';
+            return '[hoy a la' + articleEnding(this.hours()) + '] LT';
         },
         nextDay: function () {
-            return '[mañana a la' + (this.hours() !== 1 ? 's' : '') + '] LT';
+            return '[mañana a la' + articleEnding(this.hours()) + '] LT';
         },
         nextWeek: function () {
-            return 'dddd [a la' + (this.hours() !== 1 ? 's' : '') + '] LT';
+            return 'dddd [a la' + articleEnding(this.hours()) + '] LT';
         },
         lastDay: function () {
-            return '[ayer a la' + (this.hours() !== 1 ? 's' : '') + '] LT';
+            return '[ayer a la' + articleEnding(this.hours()) + '] LT';
         },
         lastWeek: function () {
             return (
-                '[el] dddd [pasado a la' +
-                (this.hours() !== 1 ? 's' : '') +
-                '] LT'
+                '[el] dddd [pasado a la' + articleEnding(this.hours()) + '] LT'
             );
         },
         sameElse: 'L',

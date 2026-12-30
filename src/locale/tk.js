@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var suffixes = {
+const suffixes = {
     1: "'inji",
     5: "'inji",
     8: "'inji",
@@ -24,6 +24,26 @@ var suffixes = {
     60: "'ynjy",
     90: "'ynjy",
 };
+
+function ordinal(number, period) {
+    switch (period) {
+        case 'd':
+        case 'D':
+        case 'Do':
+        case 'DD':
+            return number;
+        default: {
+            if (number === 0) {
+                // special case for zero
+                return number + "'unjy";
+            }
+            var a = number % 10,
+                b = (number % 100) - a,
+                c = number >= 100 ? 100 : -1;
+            return number + (suffixes[a] || suffixes[b] || suffixes[c]);
+        }
+    }
+}
 
 export default moment.defineLocale('tk', {
     months: 'Ýanwar_Fewral_Mart_Aprel_Maý_Iýun_Iýul_Awgust_Sentýabr_Oktýabr_Noýabr_Dekabr'.split(
@@ -66,24 +86,7 @@ export default moment.defineLocale('tk', {
         y: 'bir ýyl',
         yy: '%d ýyl',
     },
-    ordinal: function (number, period) {
-        switch (period) {
-            case 'd':
-            case 'D':
-            case 'Do':
-            case 'DD':
-                return number;
-            default:
-                if (number === 0) {
-                    // special case for zero
-                    return number + "'unjy";
-                }
-                var a = number % 10,
-                    b = (number % 100) - a,
-                    c = number >= 100 ? 100 : null;
-                return number + (suffixes[a] || suffixes[b] || suffixes[c]);
-        }
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 7, // The week that contains Jan 7th is the first week of the year.

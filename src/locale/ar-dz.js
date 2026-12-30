@@ -8,20 +8,7 @@
 
 import moment from '../moment';
 
-var pluralForm = function (n) {
-        return n === 0
-            ? 0
-            : n === 1
-              ? 1
-              : n === 2
-                ? 2
-                : n % 100 >= 3 && n % 100 <= 10
-                  ? 3
-                  : n % 100 >= 11
-                    ? 4
-                    : 5;
-    },
-    plurals = {
+var plurals = {
         s: [
             'أقل من ثانية',
             'ثانية واحدة',
@@ -96,6 +83,36 @@ var pluralForm = function (n) {
         'ديسمبر',
     ];
 
+function meridiem(hour, minute, isLower) {
+    if (hour < 12) {
+        return 'ص';
+    } else {
+        return 'م';
+    }
+}
+
+function isPM(input) {
+    return 'م' === input;
+}
+
+function postformat(string) {
+    return string.replace(/,/g, '،');
+}
+
+function pluralForm(n) {
+    return n === 0
+        ? 0
+        : n === 1
+          ? 1
+          : n === 2
+            ? 2
+            : n % 100 >= 3 && n % 100 <= 10
+              ? 3
+              : n % 100 >= 11
+                ? 4
+                : 5;
+}
+
 export default moment.defineLocale('ar-dz', {
     months: months,
     monthsShort: months,
@@ -112,16 +129,8 @@ export default moment.defineLocale('ar-dz', {
         LLLL: 'dddd D MMMM YYYY HH:mm',
     },
     meridiemParse: /ص|م/,
-    isPM: function (input) {
-        return 'م' === input;
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 12) {
-            return 'ص';
-        } else {
-            return 'م';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[اليوم عند الساعة] LT',
         nextDay: '[غدًا عند الساعة] LT',
@@ -146,9 +155,7 @@ export default moment.defineLocale('ar-dz', {
         y: pluralize('y'),
         yy: pluralize('y'),
     },
-    postformat: function (string) {
-        return string.replace(/,/g, '،');
-    },
+    postformat: postformat,
     week: {
         dow: 0, // Sunday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

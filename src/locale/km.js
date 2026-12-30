@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '១',
         2: '២',
         3: '៣',
@@ -29,6 +29,26 @@ var symbolMap = {
         '០': '0',
     };
 
+function meridiem(hour, minute, isLower) {
+    if (hour < 12) {
+        return 'ព្រឹក';
+    } else {
+        return 'ល្ងាច';
+    }
+}
+
+function isPM(input) {
+    return input === 'ល្ងាច';
+}
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
+}
+
 export default moment.defineLocale('km', {
     months: 'មករា_កុម្ភៈ_មីនា_មេសា_ឧសភា_មិថុនា_កក្កដា_សីហា_កញ្ញា_តុលា_វិច្ឆិកា_ធ្នូ'.split(
         '_'
@@ -50,16 +70,8 @@ export default moment.defineLocale('km', {
         LLLL: 'dddd, D MMMM YYYY HH:mm',
     },
     meridiemParse: /ព្រឹក|ល្ងាច/,
-    isPM: function (input) {
-        return input === 'ល្ងាច';
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 12) {
-            return 'ព្រឹក';
-        } else {
-            return 'ល្ងាច';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[ថ្ងៃនេះ ម៉ោង] LT',
         nextDay: '[ស្អែក ម៉ោង] LT',
@@ -87,14 +99,10 @@ export default moment.defineLocale('km', {
     dayOfMonthOrdinalParse: /ទី\d{1,2}/,
     ordinal: 'ទី%d',
     preparse: function (string) {
-        return string.replace(/[១២៣៤៥៦៧៨៩០]/g, function (match) {
-            return numberMap[match];
-        });
+        return string.replace(/[១២៣៤៥៦៧៨៩០]/g, toAsciiDigit);
     },
     postformat: function (string) {
-        return string.replace(/\d/g, function (match) {
-            return symbolMap[match];
-        });
+        return string.replace(/\d/g, toLocalDigit);
     },
     week: {
         dow: 1, // Monday is the first day of the week.

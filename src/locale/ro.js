@@ -6,21 +6,22 @@
 
 import moment from '../moment';
 
+const units = {
+    ss: 'secunde',
+    mm: 'minute',
+    hh: 'ore',
+    dd: 'zile',
+    ww: 'săptămâni',
+    MM: 'luni',
+    yy: 'ani',
+};
+
 function relativeTimeWithPlural(number, withoutSuffix, key) {
-    var format = {
-            ss: 'secunde',
-            mm: 'minute',
-            hh: 'ore',
-            dd: 'zile',
-            ww: 'săptămâni',
-            MM: 'luni',
-            yy: 'ani',
-        },
-        separator = ' ';
+    var separator = ' ';
     if (number % 100 >= 20 || (number >= 100 && number % 100 === 0)) {
         separator = ' de ';
     }
-    return number + separator + format[key];
+    return number + separator + units[key];
 }
 
 export default moment.defineLocale('ro', {

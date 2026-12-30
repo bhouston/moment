@@ -5,7 +5,7 @@
 
 import moment from '../moment';
 
-var suffixes = {
+const suffixes = {
     1: "'inci",
     5: "'inci",
     8: "'inci",
@@ -26,6 +26,38 @@ var suffixes = {
     90: "'ıncı",
 };
 
+function meridiem(hours, minutes, isLower) {
+    if (hours < 12) {
+        return isLower ? 'öö' : 'ÖÖ';
+    } else {
+        return isLower ? 'ös' : 'ÖS';
+    }
+}
+
+function isPM(input) {
+    return input === 'ös' || input === 'ÖS';
+}
+
+function ordinal(number, period) {
+    switch (period) {
+        case 'd':
+        case 'D':
+        case 'Do':
+        case 'DD':
+            return number;
+        default: {
+            if (number === 0) {
+                // special case for zero
+                return number + "'ıncı";
+            }
+            var a = number % 10,
+                b = (number % 100) - a,
+                c = number >= 100 ? 100 : -1;
+            return number + (suffixes[a] || suffixes[b] || suffixes[c]);
+        }
+    }
+}
+
 export default moment.defineLocale('tr', {
     months: 'Ocak_Şubat_Mart_Nisan_Mayıs_Haziran_Temmuz_Ağustos_Eylül_Ekim_Kasım_Aralık'.split(
         '_'
@@ -36,17 +68,9 @@ export default moment.defineLocale('tr', {
     ),
     weekdaysShort: 'Paz_Pzt_Sal_Çar_Per_Cum_Cmt'.split('_'),
     weekdaysMin: 'Pz_Pt_Sa_Ça_Pe_Cu_Ct'.split('_'),
-    meridiem: function (hours, minutes, isLower) {
-        if (hours < 12) {
-            return isLower ? 'öö' : 'ÖÖ';
-        } else {
-            return isLower ? 'ös' : 'ÖS';
-        }
-    },
+    meridiem: meridiem,
     meridiemParse: /öö|ÖÖ|ös|ÖS/,
-    isPM: function (input) {
-        return input === 'ös' || input === 'ÖS';
-    },
+    isPM: isPM,
     longDateFormat: {
         LT: 'HH:mm',
         LTS: 'HH:mm:ss',
@@ -81,24 +105,7 @@ export default moment.defineLocale('tr', {
         y: 'bir yıl',
         yy: '%d yıl',
     },
-    ordinal: function (number, period) {
-        switch (period) {
-            case 'd':
-            case 'D':
-            case 'Do':
-            case 'DD':
-                return number;
-            default:
-                if (number === 0) {
-                    // special case for zero
-                    return number + "'ıncı";
-                }
-                var a = number % 10,
-                    b = (number % 100) - a,
-                    c = number >= 100 ? 100 : null;
-                return number + (suffixes[a] || suffixes[b] || suffixes[c]);
-        }
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 7, // The week that contains Jan 7th is the first week of the year.

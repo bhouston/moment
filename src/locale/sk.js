@@ -67,6 +67,41 @@ function translate(number, withoutSuffix, key, isFuture) {
     }
 }
 
+function nextWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[v nedeľu o] LT';
+        case 1:
+        case 2:
+            return '[v] dddd [o] LT';
+        case 3:
+            return '[v stredu o] LT';
+        case 4:
+            return '[vo štvrtok o] LT';
+        case 5:
+            return '[v piatok o] LT';
+        case 6:
+            return '[v sobotu o] LT';
+    }
+}
+
+function lastWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[minulú nedeľu o] LT';
+        case 1:
+        case 2:
+            return '[minulý] dddd [o] LT';
+        case 3:
+            return '[minulú stredu o] LT';
+        case 4:
+        case 5:
+            return '[minulý] dddd [o] LT';
+        case 6:
+            return '[minulú sobotu o] LT';
+    }
+}
+
 export default moment.defineLocale('sk', {
     months: months,
     monthsShort: monthsShort,
@@ -85,38 +120,11 @@ export default moment.defineLocale('sk', {
         sameDay: '[dnes o] LT',
         nextDay: '[zajtra o] LT',
         nextWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[v nedeľu o] LT';
-                case 1:
-                case 2:
-                    return '[v] dddd [o] LT';
-                case 3:
-                    return '[v stredu o] LT';
-                case 4:
-                    return '[vo štvrtok o] LT';
-                case 5:
-                    return '[v piatok o] LT';
-                case 6:
-                    return '[v sobotu o] LT';
-            }
+            return nextWeekFormat(this.day());
         },
         lastDay: '[včera o] LT',
         lastWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[minulú nedeľu o] LT';
-                case 1:
-                case 2:
-                    return '[minulý] dddd [o] LT';
-                case 3:
-                    return '[minulú stredu o] LT';
-                case 4:
-                case 5:
-                    return '[minulý] dddd [o] LT';
-                case 6:
-                    return '[minulú sobotu o] LT';
-            }
+            return lastWeekFormat(this.day());
         },
         sameElse: 'L',
     },

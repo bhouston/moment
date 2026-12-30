@@ -23,19 +23,33 @@ var monthsParse = [
     monthsRegex =
         /^(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jan\.?|Feb\.?|Mär\.?|Apr\.?|Jun\.?|Jul\.?|Aug\.?|Sep\.?|Okt\.?|Nov\.?|Dez\.?)/i;
 
-function processRelativeTime(number, withoutSuffix, key, isFuture) {
-    var format = {
-        m: ['eine Minute', 'einer Minute'],
-        h: ['eine Stunde', 'einer Stunde'],
-        d: ['ein Tag', 'einem Tag'],
-        dd: [number + ' Tage', number + ' Tagen'],
-        w: ['eine Woche', 'einer Woche'],
-        M: ['ein Monat', 'einem Monat'],
-        MM: [number + ' Monate', number + ' Monaten'],
-        y: ['ein Jahr', 'einem Jahr'],
-        yy: [number + ' Jahre', number + ' Jahren'],
+const relativeForms = {
+        m: 'eine Minute',
+        h: 'eine Stunde',
+        d: 'ein Tag',
+        dd: '%d Tage',
+        w: 'eine Woche',
+        M: 'ein Monat',
+        MM: '%d Monate',
+        y: 'ein Jahr',
+        yy: '%d Jahre',
+    },
+    caseForms = {
+        m: 'einer Minute',
+        h: 'einer Stunde',
+        d: 'einem Tag',
+        dd: '%d Tagen',
+        w: 'einer Woche',
+        M: 'einem Monat',
+        MM: '%d Monaten',
+        y: 'einem Jahr',
+        yy: '%d Jahren',
     };
-    return withoutSuffix ? format[key][0] : format[key][1];
+
+function processRelativeTime(number, withoutSuffix, key, isFuture) {
+    var format = withoutSuffix ? relativeForms[key] : caseForms[key];
+
+    return format.replace('%d', String(number));
 }
 
 export default moment.defineLocale('de-ch', {

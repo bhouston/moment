@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '೧',
         2: '೨',
         3: '೩',
@@ -28,6 +28,47 @@ var symbolMap = {
         '೯': '9',
         '೦': '0',
     };
+
+function meridiem(hour, minute, isLower) {
+    if (hour < 4) {
+        return 'ರಾತ್ರಿ';
+    } else if (hour < 10) {
+        return 'ಬೆಳಿಗ್ಗೆ';
+    } else if (hour < 17) {
+        return 'ಮಧ್ಯಾಹ್ನ';
+    } else if (hour < 20) {
+        return 'ಸಂಜೆ';
+    } else {
+        return 'ರಾತ್ರಿ';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'ರಾತ್ರಿ') {
+        return hour < 4 ? hour : hour + 12;
+    } else if (meridiem === 'ಬೆಳಿಗ್ಗೆ') {
+        return hour;
+    } else if (meridiem === 'ಮಧ್ಯಾಹ್ನ') {
+        return hour >= 10 ? hour : hour + 12;
+    } else if (meridiem === 'ಸಂಜೆ') {
+        return hour + 12;
+    }
+}
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
+}
+
+function ordinal(number) {
+    return number + 'ನೇ';
+}
 
 export default moment.defineLocale('kn', {
     months: 'ಜನವರಿ_ಫೆಬ್ರವರಿ_ಮಾರ್ಚ್_ಏಪ್ರಿಲ್_ಮೇ_ಜೂನ್_ಜುಲೈ_ಆಗಸ್ಟ್_ಸೆಪ್ಟೆಂಬರ್_ಅಕ್ಟೋಬರ್_ನವೆಂಬರ್_ಡಿಸೆಂಬರ್'.split(
@@ -76,47 +117,16 @@ export default moment.defineLocale('kn', {
         yy: '%d ವರ್ಷ',
     },
     preparse: function (string) {
-        return string.replace(/[೧೨೩೪೫೬೭೮೯೦]/g, function (match) {
-            return numberMap[match];
-        });
+        return string.replace(/[೧೨೩೪೫೬೭೮೯೦]/g, toAsciiDigit);
     },
     postformat: function (string) {
-        return string.replace(/\d/g, function (match) {
-            return symbolMap[match];
-        });
+        return string.replace(/\d/g, toLocalDigit);
     },
     meridiemParse: /ರಾತ್ರಿ|ಬೆಳಿಗ್ಗೆ|ಮಧ್ಯಾಹ್ನ|ಸಂಜೆ/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'ರಾತ್ರಿ') {
-            return hour < 4 ? hour : hour + 12;
-        } else if (meridiem === 'ಬೆಳಿಗ್ಗೆ') {
-            return hour;
-        } else if (meridiem === 'ಮಧ್ಯಾಹ್ನ') {
-            return hour >= 10 ? hour : hour + 12;
-        } else if (meridiem === 'ಸಂಜೆ') {
-            return hour + 12;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 4) {
-            return 'ರಾತ್ರಿ';
-        } else if (hour < 10) {
-            return 'ಬೆಳಿಗ್ಗೆ';
-        } else if (hour < 17) {
-            return 'ಮಧ್ಯಾಹ್ನ';
-        } else if (hour < 20) {
-            return 'ಸಂಜೆ';
-        } else {
-            return 'ರಾತ್ರಿ';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     dayOfMonthOrdinalParse: /\d{1,2}(ನೇ)/,
-    ordinal: function (number) {
-        return number + 'ನೇ';
-    },
+    ordinal: ordinal,
     week: {
         dow: 0, // Sunday is the first day of the week.
         doy: 6, // The week that contains Jan 6th is the first week of the year.

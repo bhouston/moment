@@ -4,6 +4,19 @@
 
 import moment from '../moment';
 
+function lastWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[la scorsa] dddd [alle] LT';
+        default:
+            return '[lo scorso] dddd [alle] LT';
+    }
+}
+
+function future(s) {
+    return (/^[0-9].+$/.test(s) ? 'tra' : 'in') + ' ' + s;
+}
+
 export default moment.defineLocale('it-ch', {
     months: 'gennaio_febbraio_marzo_aprile_maggio_giugno_luglio_agosto_settembre_ottobre_novembre_dicembre'.split(
         '_'
@@ -28,19 +41,12 @@ export default moment.defineLocale('it-ch', {
         nextWeek: 'dddd [alle] LT',
         lastDay: '[Ieri alle] LT',
         lastWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[la scorsa] dddd [alle] LT';
-                default:
-                    return '[lo scorso] dddd [alle] LT';
-            }
+            return lastWeekFormat(this.day());
         },
         sameElse: 'L',
     },
     relativeTime: {
-        future: function (s) {
-            return (/^[0-9].+$/.test(s) ? 'tra' : 'in') + ' ' + s;
-        },
+        future: future,
         past: '%s fa',
         s: 'alcuni secondi',
         ss: '%d secondi',

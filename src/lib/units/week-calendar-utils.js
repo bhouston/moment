@@ -1,21 +1,35 @@
 import { daysInYear } from './year';
 import { createUTCDate } from '../create/date-from-array';
 
+function startOfFirstWeek(fwd, weekday, dow) {
+    // first-week day local weekday -- which local weekday is fwd
+    var fwdlw = (7 + weekday - dow) % 7;
+
+    return -fwdlw + fwd - 1;
+}
+
 // start-of-first-week - start-of-year
 function firstWeekOffset(year, dow, doy) {
     var // first-week day -- which january is always in the first week (4 for iso, 1 for other)
         fwd = 7 + dow - doy,
-        // first-week day local weekday -- which local weekday is fwd
-        fwdlw = (7 + createUTCDate(year, 0, fwd).getUTCDay() - dow) % 7;
+        weekday = createUTCDate(year, 0, fwd).getUTCDay();
 
-    return -fwdlw + fwd - 1;
+    return startOfFirstWeek(fwd, weekday, dow);
+}
+
+function dayOfYearInWeek(week, localWeekday, weekOffset) {
+    return 1 + 7 * (week - 1) + localWeekday + weekOffset;
+}
+
+function weekNumber(dayOfYear, weekOffset) {
+    return Math.floor((dayOfYear - weekOffset - 1) / 7) + 1;
 }
 
 // https://en.wikipedia.org/wiki/ISO_week_date#Calculating_a_date_given_the_year.2C_week_number_and_weekday
 export function dayOfYearFromWeeks(year, week, weekday, dow, doy) {
     var localWeekday = (7 + weekday - dow) % 7,
         weekOffset = firstWeekOffset(year, dow, doy),
-        dayOfYear = 1 + 7 * (week - 1) + localWeekday + weekOffset,
+        dayOfYear = dayOfYearInWeek(week, localWeekday, weekOffset),
         resYear,
         resDayOfYear;
 
@@ -38,7 +52,7 @@ export function dayOfYearFromWeeks(year, week, weekday, dow, doy) {
 
 function weekOfYearFromDayOfYear(year, dayOfYear, dow, doy) {
     var weekOffset = firstWeekOffset(year, dow, doy),
-        week = Math.floor((dayOfYear - weekOffset - 1) / 7) + 1,
+        week = weekNumber(dayOfYear, weekOffset),
         resWeek,
         resYear;
 

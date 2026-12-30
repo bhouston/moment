@@ -62,8 +62,12 @@ export { isLeapYear };
 
 // HOOKS
 
+function yearFromTwoDigits(digits) {
+    return digits + (digits > 68 ? 1900 : 2000);
+}
+
 hooks.parseTwoDigitYear = function (input) {
-    return toInt(input) + (toInt(input) > 68 ? 1900 : 2000);
+    return yearFromTwoDigits(toInt(input));
 };
 
 // MOMENTS

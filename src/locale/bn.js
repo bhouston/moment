@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '১',
         2: '২',
         3: '৩',
@@ -28,6 +28,43 @@ var symbolMap = {
         '৯': '9',
         '০': '0',
     };
+
+function meridiem(hour, minute, isLower) {
+    if (hour < 4) {
+        return 'রাত';
+    } else if (hour < 10) {
+        return 'সকাল';
+    } else if (hour < 17) {
+        return 'দুপুর';
+    } else if (hour < 20) {
+        return 'বিকাল';
+    } else {
+        return 'রাত';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (
+        (meridiem === 'রাত' && hour >= 4) ||
+        (meridiem === 'দুপুর' && hour < 5) ||
+        meridiem === 'বিকাল'
+    ) {
+        return hour + 12;
+    } else {
+        return hour;
+    }
+}
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
+}
 
 export default moment.defineLocale('bn', {
     months: 'জানুয়ারি_ফেব্রুয়ারি_মার্চ_এপ্রিল_মে_জুন_জুলাই_আগস্ট_সেপ্টেম্বর_অক্টোবর_নভেম্বর_ডিসেম্বর'.split(
@@ -75,43 +112,14 @@ export default moment.defineLocale('bn', {
         yy: '%d বছর',
     },
     preparse: function (string) {
-        return string.replace(/[১২৩৪৫৬৭৮৯০]/g, function (match) {
-            return numberMap[match];
-        });
+        return string.replace(/[১২৩৪৫৬৭৮৯০]/g, toAsciiDigit);
     },
     postformat: function (string) {
-        return string.replace(/\d/g, function (match) {
-            return symbolMap[match];
-        });
+        return string.replace(/\d/g, toLocalDigit);
     },
     meridiemParse: /রাত|সকাল|দুপুর|বিকাল|রাত/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (
-            (meridiem === 'রাত' && hour >= 4) ||
-            (meridiem === 'দুপুর' && hour < 5) ||
-            meridiem === 'বিকাল'
-        ) {
-            return hour + 12;
-        } else {
-            return hour;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 4) {
-            return 'রাত';
-        } else if (hour < 10) {
-            return 'সকাল';
-        } else if (hour < 17) {
-            return 'দুপুর';
-        } else if (hour < 20) {
-            return 'বিকাল';
-        } else {
-            return 'রাত';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     week: {
         dow: 0, // Sunday is the first day of the week.
         doy: 6, // The week that contains Jan 6th is the first week of the year.

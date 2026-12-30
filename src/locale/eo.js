@@ -7,6 +7,18 @@
 
 import moment from '../moment';
 
+function meridiem(hours, minutes, isLower) {
+    if (hours > 11) {
+        return isLower ? 'p.t.m.' : 'P.T.M.';
+    } else {
+        return isLower ? 'a.t.m.' : 'A.T.M.';
+    }
+}
+
+function isPM(input) {
+    return input.charAt(0).toLowerCase() === 'p';
+}
+
 export default moment.defineLocale('eo', {
     months: 'januaro_februaro_marto_aprilo_majo_junio_julio_aŭgusto_septembro_oktobro_novembro_decembro'.split(
         '_'
@@ -25,16 +37,8 @@ export default moment.defineLocale('eo', {
         llll: 'ddd, [la] D[-an de] MMM, YYYY HH:mm',
     },
     meridiemParse: /[ap]\.t\.m/i,
-    isPM: function (input) {
-        return input.charAt(0).toLowerCase() === 'p';
-    },
-    meridiem: function (hours, minutes, isLower) {
-        if (hours > 11) {
-            return isLower ? 'p.t.m.' : 'P.T.M.';
-        } else {
-            return isLower ? 'a.t.m.' : 'A.T.M.';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[Hodiaŭ je] LT',
         nextDay: '[Morgaŭ je] LT',

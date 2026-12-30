@@ -4,6 +4,35 @@
 
 import moment from '../moment';
 
+function meridiem(hour, minute, isLower) {
+    if (hour < 4) {
+        return 'రాత్రి';
+    } else if (hour < 10) {
+        return 'ఉదయం';
+    } else if (hour < 17) {
+        return 'మధ్యాహ్నం';
+    } else if (hour < 20) {
+        return 'సాయంత్రం';
+    } else {
+        return 'రాత్రి';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'రాత్రి') {
+        return hour < 4 ? hour : hour + 12;
+    } else if (meridiem === 'ఉదయం') {
+        return hour;
+    } else if (meridiem === 'మధ్యాహ్నం') {
+        return hour >= 10 ? hour : hour + 12;
+    } else if (meridiem === 'సాయంత్రం') {
+        return hour + 12;
+    }
+}
+
 export default moment.defineLocale('te', {
     months: 'జనవరి_ఫిబ్రవరి_మార్చి_ఏప్రిల్_మే_జూన్_జులై_ఆగస్టు_సెప్టెంబర్_అక్టోబర్_నవంబర్_డిసెంబర్'.split(
         '_'
@@ -54,33 +83,8 @@ export default moment.defineLocale('te', {
     dayOfMonthOrdinalParse: /\d{1,2}వ/,
     ordinal: '%dవ',
     meridiemParse: /రాత్రి|ఉదయం|మధ్యాహ్నం|సాయంత్రం/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'రాత్రి') {
-            return hour < 4 ? hour : hour + 12;
-        } else if (meridiem === 'ఉదయం') {
-            return hour;
-        } else if (meridiem === 'మధ్యాహ్నం') {
-            return hour >= 10 ? hour : hour + 12;
-        } else if (meridiem === 'సాయంత్రం') {
-            return hour + 12;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 4) {
-            return 'రాత్రి';
-        } else if (hour < 10) {
-            return 'ఉదయం';
-        } else if (hour < 17) {
-            return 'మధ్యాహ్నం';
-        } else if (hour < 20) {
-            return 'సాయంత్రం';
-        } else {
-            return 'రాత్రి';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     week: {
         dow: 0, // Sunday is the first day of the week.
         doy: 6, // The week that contains Jan 6th is the first week of the year.

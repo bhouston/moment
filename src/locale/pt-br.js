@@ -4,6 +4,10 @@
 
 import moment from '../moment';
 
+function article(hours) {
+    return hours >= 2 ? 'às' : 'à';
+}
+
 export default moment.defineLocale('pt-br', {
     months: 'janeiro_fevereiro_março_abril_maio_junho_julho_agosto_setembro_outubro_novembro_dezembro'.split(
         '_'
@@ -26,21 +30,21 @@ export default moment.defineLocale('pt-br', {
     },
     calendar: {
         sameDay: function () {
-            return '[Hoje ' + (this.hours() >= 2 ? 'às' : 'à') + '] LT';
+            return '[Hoje ' + article(this.hours()) + '] LT';
         },
         nextDay: function () {
-            return '[Amanhã ' + (this.hours() >= 2 ? 'às' : 'à') + '] LT';
+            return '[Amanhã ' + article(this.hours()) + '] LT';
         },
         nextWeek: function () {
-            return 'dddd [' + (this.hours() >= 2 ? 'às' : 'à') + '] LT';
+            return 'dddd [' + article(this.hours()) + '] LT';
         },
         lastDay: function () {
-            return '[Ontem ' + (this.hours() >= 2 ? 'às' : 'à') + '] LT';
+            return '[Ontem ' + article(this.hours()) + '] LT';
         },
         lastWeek: function () {
             return this.day() === 0 || this.day() === 6
-                ? '[Último] dddd [' + (this.hours() >= 2 ? 'às' : 'à') + '] LT' // Saturday + Sunday
-                : '[Última] dddd [' + (this.hours() >= 2 ? 'às' : 'à') + '] LT'; // Monday - Friday
+                ? '[Último] dddd [' + article(this.hours()) + '] LT' // Saturday + Sunday
+                : '[Última] dddd [' + article(this.hours()) + '] LT'; // Monday - Friday
         },
         sameElse: 'L',
     },

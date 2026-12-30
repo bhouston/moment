@@ -6,6 +6,14 @@
 
 import moment from '../moment';
 
+function meridiem(hours, minutes, isLower) {
+    return hours < 12 ? 'PD' : 'MD';
+}
+
+function isPM(input) {
+    return input.charAt(0) === 'M';
+}
+
 export default moment.defineLocale('sq', {
     months: 'Janar_Shkurt_Mars_Prill_Maj_Qershor_Korrik_Gusht_Shtator_Tetor_Nëntor_Dhjetor'.split(
         '_'
@@ -18,12 +26,8 @@ export default moment.defineLocale('sq', {
     weekdaysMin: 'D_H_Ma_Më_E_P_Sh'.split('_'),
     weekdaysParseExact: true,
     meridiemParse: /PD|MD/,
-    isPM: function (input) {
-        return input.charAt(0) === 'M';
-    },
-    meridiem: function (hours, minutes, isLower) {
-        return hours < 12 ? 'PD' : 'MD';
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     longDateFormat: {
         LT: 'HH:mm',
         LTS: 'HH:mm:ss',

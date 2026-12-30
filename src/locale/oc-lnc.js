@@ -4,6 +4,23 @@
 
 import moment from '../moment';
 
+function ordinal(number, period) {
+    var output =
+        number === 1
+            ? 'r'
+            : number === 2
+              ? 'n'
+              : number === 3
+                ? 'r'
+                : number === 4
+                  ? 't'
+                  : 'è';
+    if (period === 'w' || period === 'W') {
+        output = 'a';
+    }
+    return number + output;
+}
+
 export default moment.defineLocale('oc-lnc', {
     months: {
         standalone:
@@ -62,22 +79,7 @@ export default moment.defineLocale('oc-lnc', {
         yy: '%d ans',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(r|n|t|è|a)/,
-    ordinal: function (number, period) {
-        var output =
-            number === 1
-                ? 'r'
-                : number === 2
-                  ? 'n'
-                  : number === 3
-                    ? 'r'
-                    : number === 4
-                      ? 't'
-                      : 'è';
-        if (period === 'w' || period === 'W') {
-            output = 'a';
-        }
-        return number + output;
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4,

@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '۱',
         2: '۲',
         3: '۳',
@@ -28,6 +28,26 @@ var symbolMap = {
         '۹': '9',
         '۰': '0',
     };
+
+function meridiem(hour, minute, isLower) {
+    if (hour < 12) {
+        return 'قبل از ظهر';
+    } else {
+        return 'بعد از ظهر';
+    }
+}
+
+function isPM(input) {
+    return /بعد از ظهر/.test(input);
+}
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
+}
 
 export default moment.defineLocale('fa', {
     months: 'ژانویه_فوریه_مارس_آوریل_مه_ژوئن_ژوئیه_اوت_سپتامبر_اکتبر_نوامبر_دسامبر'.split(
@@ -56,16 +76,8 @@ export default moment.defineLocale('fa', {
         LLLL: 'dddd, D MMMM YYYY HH:mm',
     },
     meridiemParse: /قبل از ظهر|بعد از ظهر/,
-    isPM: function (input) {
-        return /بعد از ظهر/.test(input);
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 12) {
-            return 'قبل از ظهر';
-        } else {
-            return 'بعد از ظهر';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[امروز ساعت] LT',
         nextDay: '[فردا ساعت] LT',
@@ -91,18 +103,10 @@ export default moment.defineLocale('fa', {
         yy: '%d سال',
     },
     preparse: function (string) {
-        return string
-            .replace(/[۰-۹]/g, function (match) {
-                return numberMap[match];
-            })
-            .replace(/،/g, ',');
+        return string.replace(/[۰-۹]/g, toAsciiDigit).replace(/،/g, ',');
     },
     postformat: function (string) {
-        return string
-            .replace(/\d/g, function (match) {
-                return symbolMap[match];
-            })
-            .replace(/,/g, '،');
+        return string.replace(/\d/g, toLocalDigit).replace(/,/g, '،');
     },
     dayOfMonthOrdinalParse: /\d{1,2}م/,
     ordinal: '%dم',

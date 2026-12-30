@@ -43,19 +43,20 @@ var extendedIsoRegex =
     aspNetJsonRegex = /^\/?Date\((-?\d+)/i,
     // RFC 2822 regex: For details see https://tools.ietf.org/html/rfc2822#section-3.3
     rfc2822 =
-        /^(?:(Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s)?(\d{1,2})\s(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s(\d{2,4})\s(\d\d):(\d\d)(?::(\d\d))?\s(?:(UT|GMT|[ECMP][SD]T)|([Zz])|([+-]\d{4}))$/,
-    obsOffsets = {
-        UT: 0,
-        GMT: 0,
-        EDT: -4 * 60,
-        EST: -5 * 60,
-        CDT: -5 * 60,
-        CST: -6 * 60,
-        MDT: -6 * 60,
-        MST: -7 * 60,
-        PDT: -7 * 60,
-        PST: -8 * 60,
-    };
+        /^(?:(Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s)?(\d{1,2})\s(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s(\d{2,4})\s(\d\d):(\d\d)(?::(\d\d))?\s(?:(UT|GMT|[ECMP][SD]T)|([Zz])|([+-]\d{4}))$/;
+
+const obsOffsets = {
+    UT: 0,
+    GMT: 0,
+    EDT: -4 * 60,
+    EST: -5 * 60,
+    CDT: -5 * 60,
+    CST: -6 * 60,
+    MDT: -6 * 60,
+    MST: -7 * 60,
+    PDT: -7 * 60,
+    PST: -8 * 60,
+};
 
 // date from iso format
 export function configFromISO(config) {
@@ -139,7 +140,10 @@ function extractFromRFC2822Strings(
 }
 
 function untruncateYear(yearStr) {
-    var year = parseInt(yearStr, 10);
+    return fullYear(parseInt(yearStr, 10));
+}
+
+function fullYear(year) {
     if (year <= 49) {
         return 2000 + year;
     } else if (year <= 999) {
@@ -175,6 +179,12 @@ function checkWeekday(weekdayStr, parsedInput, config) {
     return true;
 }
 
+function minutesOfHhmm(hm) {
+    var m = hm % 100,
+        h = Math.trunc(hm / 100);
+    return h * 60 + m;
+}
+
 function calculateOffset(obsOffset, militaryOffset, numOffset) {
     if (obsOffset) {
         return obsOffsets[obsOffset];
@@ -182,10 +192,7 @@ function calculateOffset(obsOffset, militaryOffset, numOffset) {
         // the only allowed military tz is Z
         return 0;
     } else {
-        var hm = parseInt(numOffset, 10),
-            m = hm % 100,
-            h = (hm - m) / 100;
-        return h * 60 + m;
+        return minutesOfHhmm(parseInt(numOffset, 10));
     }
 }
 

@@ -4,6 +4,18 @@
 
 import moment from '../moment';
 
+function meridiem(hours) {
+    return hours < 12 ? 'ጥዋት' : 'ከሰዓት';
+}
+
+function isPM(input) {
+    return input === 'ከሰዓት';
+}
+
+function ordinal(number) {
+    return number + 'ኛ';
+}
+
 export default moment.defineLocale('am-et', {
     months: 'ጃንዩወሪ_ፌብሩወሪ_ማርች_ኤፕሪል_ሜይ_ጁን_ጁላይ_ኦገስት_ሴፕቴምበር_ኦክቶበር_ኖቬምበር_ዲሴምበር'.split(
         '_'
@@ -13,12 +25,8 @@ export default moment.defineLocale('am-et', {
     weekdaysShort: 'እሑ_ሰኞ_ማክ_እሮ_ሀሙ_ዓር_ቅዳ'.split('_'),
     weekdaysMin: 'እሁ_ሰ_ማ_እ_ሀ_ዓ_ቅ'.split('_'),
     meridiemParse: /ጥዋት|ከሰዓት/,
-    isPM: function (input) {
-        return input === 'ከሰዓት';
-    },
-    meridiem: function (hours) {
-        return hours < 12 ? 'ጥዋት' : 'ከሰዓት';
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     longDateFormat: {
         LT: 'h:mm A',
         LTS: 'h:mm:ss A',
@@ -52,9 +60,7 @@ export default moment.defineLocale('am-et', {
         yy: '%d ዓመታት',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(ኛ)/,
-    ordinal: function (number) {
-        return number + 'ኛ';
-    },
+    ordinal: ordinal,
     week: {
         dow: 0, // Sunday is the first day of the week.
         doy: 6, // The week that contains Jan 1st is the first week of the year.

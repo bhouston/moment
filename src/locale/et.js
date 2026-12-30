@@ -5,24 +5,54 @@
 
 import moment from '../moment';
 
-function processRelativeTime(number, withoutSuffix, key, isFuture) {
-    var format = {
-        s: ['mõne sekundi', 'mõni sekund', 'paar sekundit'],
-        ss: [number + 'sekundi', number + 'sekundit'],
-        m: ['ühe minuti', 'üks minut'],
-        mm: [number + ' minuti', number + ' minutit'],
-        h: ['ühe tunni', 'tund aega', 'üks tund'],
-        hh: [number + ' tunni', number + ' tundi'],
-        d: ['ühe päeva', 'üks päev'],
-        M: ['kuu aja', 'kuu aega', 'üks kuu'],
-        MM: [number + ' kuu', number + ' kuud'],
-        y: ['ühe aasta', 'aasta', 'üks aasta'],
-        yy: [number + ' aasta', number + ' aastat'],
+const relativeForms = {
+        s: 'paar sekundit',
+        ss: '%dsekundit',
+        m: 'üks minut',
+        mm: '%d minutit',
+        h: 'üks tund',
+        hh: '%d tundi',
+        d: 'üks päev',
+        M: 'üks kuu',
+        MM: '%d kuud',
+        y: 'üks aasta',
+        yy: '%d aastat',
+    },
+    caseForms = {
+        s: 'mõne sekundi',
+        ss: '%dsekundi',
+        m: 'ühe minuti',
+        mm: '%d minuti',
+        h: 'ühe tunni',
+        hh: '%d tunni',
+        d: 'ühe päeva',
+        M: 'kuu aja',
+        MM: '%d kuu',
+        y: 'ühe aasta',
+        yy: '%d aasta',
+    },
+    pastForms = {
+        s: 'mõni sekund',
+        ss: '%dsekundit',
+        m: 'üks minut',
+        mm: '%d minutit',
+        h: 'tund aega',
+        hh: '%d tundi',
+        d: 'üks päev',
+        M: 'kuu aega',
+        MM: '%d kuud',
+        y: 'aasta',
+        yy: '%d aastat',
     };
-    if (withoutSuffix) {
-        return format[key][2] ? format[key][2] : format[key][1];
-    }
-    return isFuture ? format[key][0] : format[key][1];
+
+function processRelativeTime(number, withoutSuffix, key, isFuture) {
+    var format = withoutSuffix
+        ? relativeForms[key]
+        : isFuture
+          ? caseForms[key]
+          : pastForms[key];
+
+    return format.replace('%d', String(number));
 }
 
 export default moment.defineLocale('et', {

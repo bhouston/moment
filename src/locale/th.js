@@ -4,6 +4,18 @@
 
 import moment from '../moment';
 
+function meridiem(hour, minute, isLower) {
+    if (hour < 12) {
+        return 'ก่อนเที่ยง';
+    } else {
+        return 'หลังเที่ยง';
+    }
+}
+
+function isPM(input) {
+    return input === 'หลังเที่ยง';
+}
+
 export default moment.defineLocale('th', {
     months: 'มกราคม_กุมภาพันธ์_มีนาคม_เมษายน_พฤษภาคม_มิถุนายน_กรกฎาคม_สิงหาคม_กันยายน_ตุลาคม_พฤศจิกายน_ธันวาคม'.split(
         '_'
@@ -26,16 +38,8 @@ export default moment.defineLocale('th', {
         LLLL: 'วันddddที่ D MMMM YYYY เวลา H:mm',
     },
     meridiemParse: /ก่อนเที่ยง|หลังเที่ยง/,
-    isPM: function (input) {
-        return input === 'หลังเที่ยง';
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 12) {
-            return 'ก่อนเที่ยง';
-        } else {
-            return 'หลังเที่ยง';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[วันนี้ เวลา] LT',
         nextDay: '[พรุ่งนี้ เวลา] LT',

@@ -9,6 +9,13 @@ export var defaultLongDateFormat = {
     LLLL: 'dddd, MMMM D, YYYY h:mm A',
 };
 
+function shortToken(tok) {
+    if (tok === 'MMMM' || tok === 'MM' || tok === 'DD' || tok === 'dddd') {
+        return tok.slice(1);
+    }
+    return tok;
+}
+
 export function longDateFormat(key) {
     var format = this._longDateFormat[key],
         formatUpper = this._longDateFormat[key.toUpperCase()],
@@ -26,20 +33,7 @@ export function longDateFormat(key) {
         return formatCache[key].format;
     }
 
-    format = formatUpper
-        .match(formattingTokens)
-        .map(function (tok) {
-            if (
-                tok === 'MMMM' ||
-                tok === 'MM' ||
-                tok === 'DD' ||
-                tok === 'dddd'
-            ) {
-                return tok.slice(1);
-            }
-            return tok;
-        })
-        .join('');
+    format = formatUpper.match(formattingTokens).map(shortToken).join('');
 
     if (!formatCache) {
         formatCache = this._longDateFormatCache = {};

@@ -4,22 +4,84 @@
 
 import moment from '../moment';
 
-function processRelativeTime(number, withoutSuffix, key, isFuture) {
-    var format = {
-        s: ['थोडया सॅकंडांनी', 'थोडे सॅकंड'],
-        ss: [number + ' सॅकंडांनी', number + ' सॅकंड'],
-        m: ['एका मिणटान', 'एक मिनूट'],
-        mm: [number + ' मिणटांनी', number + ' मिणटां'],
-        h: ['एका वरान', 'एक वर'],
-        hh: [number + ' वरांनी', number + ' वरां'],
-        d: ['एका दिसान', 'एक दीस'],
-        dd: [number + ' दिसांनी', number + ' दीस'],
-        M: ['एका म्हयन्यान', 'एक म्हयनो'],
-        MM: [number + ' म्हयन्यानी', number + ' म्हयने'],
-        y: ['एका वर्सान', 'एक वर्स'],
-        yy: [number + ' वर्सांनी', number + ' वर्सां'],
+const relativeForms = {
+        s: 'थोडया सॅकंडांनी',
+        ss: '%d सॅकंडांनी',
+        m: 'एका मिणटान',
+        mm: '%d मिणटांनी',
+        h: 'एका वरान',
+        hh: '%d वरांनी',
+        d: 'एका दिसान',
+        dd: '%d दिसांनी',
+        M: 'एका म्हयन्यान',
+        MM: '%d म्हयन्यानी',
+        y: 'एका वर्सान',
+        yy: '%d वर्सांनी',
+    },
+    caseForms = {
+        s: 'थोडे सॅकंड',
+        ss: '%d सॅकंड',
+        m: 'एक मिनूट',
+        mm: '%d मिणटां',
+        h: 'एक वर',
+        hh: '%d वरां',
+        d: 'एक दीस',
+        dd: '%d दीस',
+        M: 'एक म्हयनो',
+        MM: '%d म्हयने',
+        y: 'एक वर्स',
+        yy: '%d वर्सां',
     };
-    return isFuture ? format[key][0] : format[key][1];
+
+function processRelativeTime(number, withoutSuffix, key, isFuture) {
+    var format = isFuture ? relativeForms[key] : caseForms[key];
+
+    return format.replace('%d', String(number));
+}
+
+function meridiem(hour, minute, isLower) {
+    if (hour < 4) {
+        return 'राती';
+    } else if (hour < 12) {
+        return 'सकाळीं';
+    } else if (hour < 16) {
+        return 'दनपारां';
+    } else if (hour < 20) {
+        return 'सांजे';
+    } else {
+        return 'राती';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'राती') {
+        return hour < 4 ? hour : hour + 12;
+    } else if (meridiem === 'सकाळीं') {
+        return hour;
+    } else if (meridiem === 'दनपारां') {
+        return hour > 12 ? hour : hour + 12;
+    } else if (meridiem === 'सांजे') {
+        return hour + 12;
+    }
+}
+
+function ordinal(number, period) {
+    switch (period) {
+        // the ordinal 'वेर' only applies to day of the month
+        case 'D':
+            return number + 'वेर';
+        default:
+        case 'M':
+        case 'Q':
+        case 'DDD':
+        case 'd':
+        case 'w':
+        case 'W':
+            return number;
+    }
 }
 
 export default moment.defineLocale('gom-deva', {
@@ -76,51 +138,12 @@ export default moment.defineLocale('gom-deva', {
         yy: processRelativeTime,
     },
     dayOfMonthOrdinalParse: /\d{1,2}(वेर)/,
-    ordinal: function (number, period) {
-        switch (period) {
-            // the ordinal 'वेर' only applies to day of the month
-            case 'D':
-                return number + 'वेर';
-            default:
-            case 'M':
-            case 'Q':
-            case 'DDD':
-            case 'd':
-            case 'w':
-            case 'W':
-                return number;
-        }
-    },
+    ordinal: ordinal,
     week: {
         dow: 0, // Sunday is the first day of the week
         doy: 3, // The week that contains Jan 4th is the first week of the year (7 + 0 - 4)
     },
     meridiemParse: /राती|सकाळीं|दनपारां|सांजे/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'राती') {
-            return hour < 4 ? hour : hour + 12;
-        } else if (meridiem === 'सकाळीं') {
-            return hour;
-        } else if (meridiem === 'दनपारां') {
-            return hour > 12 ? hour : hour + 12;
-        } else if (meridiem === 'सांजे') {
-            return hour + 12;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 4) {
-            return 'राती';
-        } else if (hour < 12) {
-            return 'सकाळीं';
-        } else if (hour < 16) {
-            return 'दनपारां';
-        } else if (hour < 20) {
-            return 'सांजे';
-        } else {
-            return 'राती';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
 });

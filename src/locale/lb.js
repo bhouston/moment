@@ -5,15 +5,25 @@
 
 import moment from '../moment';
 
-function processRelativeTime(number, withoutSuffix, key, isFuture) {
-    var format = {
-        m: ['eng Minutt', 'enger Minutt'],
-        h: ['eng Stonn', 'enger Stonn'],
-        d: ['een Dag', 'engem Dag'],
-        M: ['ee Mount', 'engem Mount'],
-        y: ['ee Joer', 'engem Joer'],
+const relativeForms = {
+        m: 'eng Minutt',
+        h: 'eng Stonn',
+        d: 'een Dag',
+        M: 'ee Mount',
+        y: 'ee Joer',
+    },
+    caseForms = {
+        m: 'enger Minutt',
+        h: 'enger Stonn',
+        d: 'engem Dag',
+        M: 'engem Mount',
+        y: 'engem Joer',
     };
-    return withoutSuffix ? format[key][0] : format[key][1];
+
+function processRelativeTime(number, withoutSuffix, key, isFuture) {
+    var format = withoutSuffix ? relativeForms[key] : caseForms[key];
+
+    return format.replace('%d', String(number));
 }
 function processFutureTime(string) {
     var number = string.substr(0, string.indexOf(' '));
@@ -71,6 +81,17 @@ function eifelerRegelAppliesToNumber(number) {
     }
 }
 
+function lastWeekFormat(day) {
+    // Different date string for 'Dënschdeg' (Tuesday) and 'Donneschdeg' (Thursday) due to phonological rule
+    switch (day) {
+        case 2:
+        case 4:
+            return '[Leschten] dddd [um] LT';
+        default:
+            return '[Leschte] dddd [um] LT';
+    }
+}
+
 export default moment.defineLocale('lb', {
     months: 'Januar_Februar_Mäerz_Abrëll_Mee_Juni_Juli_August_September_Oktober_November_Dezember'.split(
         '_'
@@ -102,14 +123,7 @@ export default moment.defineLocale('lb', {
         nextWeek: 'dddd [um] LT',
         lastDay: '[Gëschter um] LT',
         lastWeek: function () {
-            // Different date string for 'Dënschdeg' (Tuesday) and 'Donneschdeg' (Thursday) due to phonological rule
-            switch (this.day()) {
-                case 2:
-                case 4:
-                    return '[Leschten] dddd [um] LT';
-                default:
-                    return '[Leschte] dddd [um] LT';
-            }
+            return lastWeekFormat(this.day());
         },
     },
     relativeTime: {

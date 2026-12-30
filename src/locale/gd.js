@@ -44,6 +44,11 @@ var months = [
     weekdaysShort = ['Did', 'Dil', 'Dim', 'Dic', 'Dia', 'Dih', 'Dis'],
     weekdaysMin = ['Dò', 'Lu', 'Mà', 'Ci', 'Ar', 'Ha', 'Sa'];
 
+function ordinal(number) {
+    var output = number === 1 ? 'd' : number % 10 === 2 ? 'na' : 'mh';
+    return number + output;
+}
+
 export default moment.defineLocale('gd', {
     months: months,
     monthsShort: monthsShort,
@@ -84,10 +89,7 @@ export default moment.defineLocale('gd', {
         yy: '%d bliadhna',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(d|na|mh)/,
-    ordinal: function (number) {
-        var output = number === 1 ? 'd' : number % 10 === 2 ? 'na' : 'mh';
-        return number + output;
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

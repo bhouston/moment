@@ -27,7 +27,7 @@ var monthsNominative =
         /^gru/i,
     ];
 function plural(n) {
-    return n % 10 < 5 && n % 10 > 1 && ~~(n / 10) % 10 !== 1;
+    return n % 10 < 5 && n % 10 > 1 && Math.floor(n / 10) % 10 !== 1;
 }
 function translate(number, withoutSuffix, key) {
     var result = number + ' ';
@@ -48,6 +48,38 @@ function translate(number, withoutSuffix, key) {
             return result + (plural(number) ? 'miesiące' : 'miesięcy');
         case 'yy':
             return result + (plural(number) ? 'lata' : 'lat');
+    }
+}
+
+function nextWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[W niedzielę o] LT';
+
+        case 2:
+            return '[We wtorek o] LT';
+
+        case 3:
+            return '[W środę o] LT';
+
+        case 6:
+            return '[W sobotę o] LT';
+
+        default:
+            return '[W] dddd [o] LT';
+    }
+}
+
+function lastWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[W zeszłą niedzielę o] LT';
+        case 3:
+            return '[W zeszłą środę o] LT';
+        case 6:
+            return '[W zeszłą sobotę o] LT';
+        default:
+            return '[W zeszły] dddd [o] LT';
     }
 }
 
@@ -81,35 +113,11 @@ export default moment.defineLocale('pl', {
         sameDay: '[Dziś o] LT',
         nextDay: '[Jutro o] LT',
         nextWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[W niedzielę o] LT';
-
-                case 2:
-                    return '[We wtorek o] LT';
-
-                case 3:
-                    return '[W środę o] LT';
-
-                case 6:
-                    return '[W sobotę o] LT';
-
-                default:
-                    return '[W] dddd [o] LT';
-            }
+            return nextWeekFormat(this.day());
         },
         lastDay: '[Wczoraj o] LT',
         lastWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[W zeszłą niedzielę o] LT';
-                case 3:
-                    return '[W zeszłą środę o] LT';
-                case 6:
-                    return '[W zeszłą sobotę o] LT';
-                default:
-                    return '[W zeszły] dddd [o] LT';
-            }
+            return lastWeekFormat(this.day());
         },
         sameElse: 'L',
     },

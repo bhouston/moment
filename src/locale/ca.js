@@ -4,6 +4,27 @@
 
 import moment from '../moment';
 
+function ordinal(number, period) {
+    var output =
+        number === 1
+            ? 'r'
+            : number === 2
+              ? 'n'
+              : number === 3
+                ? 'r'
+                : number === 4
+                  ? 't'
+                  : 'è';
+    if (period === 'w' || period === 'W') {
+        output = 'a';
+    }
+    return number + output;
+}
+
+function article(hours) {
+    return hours !== 1 ? 'les' : 'la';
+}
+
 export default moment.defineLocale('ca', {
     months: {
         standalone:
@@ -40,23 +61,19 @@ export default moment.defineLocale('ca', {
     },
     calendar: {
         sameDay: function () {
-            return '[avui a ' + (this.hours() !== 1 ? 'les' : 'la') + '] LT';
+            return '[avui a ' + article(this.hours()) + '] LT';
         },
         nextDay: function () {
-            return '[demà a ' + (this.hours() !== 1 ? 'les' : 'la') + '] LT';
+            return '[demà a ' + article(this.hours()) + '] LT';
         },
         nextWeek: function () {
-            return 'dddd [a ' + (this.hours() !== 1 ? 'les' : 'la') + '] LT';
+            return 'dddd [a ' + article(this.hours()) + '] LT';
         },
         lastDay: function () {
-            return '[ahir a ' + (this.hours() !== 1 ? 'les' : 'la') + '] LT';
+            return '[ahir a ' + article(this.hours()) + '] LT';
         },
         lastWeek: function () {
-            return (
-                '[el] dddd [passat a ' +
-                (this.hours() !== 1 ? 'les' : 'la') +
-                '] LT'
-            );
+            return '[el] dddd [passat a ' + article(this.hours()) + '] LT';
         },
         sameElse: 'L',
     },
@@ -77,22 +94,7 @@ export default moment.defineLocale('ca', {
         yy: '%d anys',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(r|n|t|è|a)/,
-    ordinal: function (number, period) {
-        var output =
-            number === 1
-                ? 'r'
-                : number === 2
-                  ? 'n'
-                  : number === 3
-                    ? 'r'
-                    : number === 4
-                      ? 't'
-                      : 'è';
-        if (period === 'w' || period === 'W') {
-            output = 'a';
-        }
-        return number + output;
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

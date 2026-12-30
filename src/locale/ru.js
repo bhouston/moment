@@ -7,27 +7,44 @@
 import moment from '../moment';
 
 function plural(word, num) {
-    var forms = word.split('_');
+    const forms = word.split('_');
     return num % 10 === 1 && num % 100 !== 11
         ? forms[0]
         : num % 10 >= 2 && num % 10 <= 4 && (num % 100 < 10 || num % 100 >= 20)
           ? forms[1]
           : forms[2];
 }
-function relativeTimeWithPlural(number, withoutSuffix, key) {
-    var format = {
-        ss: withoutSuffix ? 'секунда_секунды_секунд' : 'секунду_секунды_секунд',
-        mm: withoutSuffix ? 'минута_минуты_минут' : 'минуту_минуты_минут',
+const nominativeForms = {
+        ss: 'секунда_секунды_секунд',
+        mm: 'минута_минуты_минут',
+        hh: 'час_часа_часов',
+        dd: 'день_дня_дней',
+        ww: 'неделя_недели_недель',
+        MM: 'месяц_месяца_месяцев',
+        yy: 'год_года_лет',
+    },
+    accusativeForms = {
+        ss: 'секунду_секунды_секунд',
+        mm: 'минуту_минуты_минут',
         hh: 'час_часа_часов',
         dd: 'день_дня_дней',
         ww: 'неделя_недели_недель',
         MM: 'месяц_месяца_месяцев',
         yy: 'год_года_лет',
     };
+
+function relativeTimeWithPlural(number, withoutSuffix, key) {
     if (key === 'm') {
         return withoutSuffix ? 'минута' : 'минуту';
     } else {
-        return number + ' ' + plural(format[key], +number);
+        return (
+            String(number) +
+            ' ' +
+            plural(
+                withoutSuffix ? nominativeForms[key] : accusativeForms[key],
+                number
+            )
+        );
     }
 }
 var monthsParse = [
@@ -48,6 +65,84 @@ var monthsParse = [
 // http://new.gramota.ru/spravka/rules/139-prop : § 103
 // Сокращения месяцев: http://new.gramota.ru/spravka/buro/search-answer?s=242637
 // CLDR data:          http://www.unicode.org/cldr/charts/28/summary/ru.html#1753
+function meridiem(hour, minute, isLower) {
+    if (hour < 4) {
+        return 'ночи';
+    } else if (hour < 12) {
+        return 'утра';
+    } else if (hour < 17) {
+        return 'дня';
+    } else {
+        return 'вечера';
+    }
+}
+
+function isPM(input) {
+    return /^(дня|вечера)$/.test(input);
+}
+
+function ordinal(number, period) {
+    switch (period) {
+        case 'M':
+        case 'd':
+        case 'DDD':
+            return number + '-й';
+        case 'D':
+            return number + '-го';
+        case 'w':
+        case 'W':
+            return number + '-я';
+        default:
+            return number;
+    }
+}
+
+function nextWeekFormat(day, sameWeek) {
+    if (!sameWeek) {
+        switch (day) {
+            case 0:
+                return '[В следующее] dddd, [в] LT';
+            case 1:
+            case 2:
+            case 4:
+                return '[В следующий] dddd, [в] LT';
+            case 3:
+            case 5:
+            case 6:
+                return '[В следующую] dddd, [в] LT';
+        }
+    } else {
+        if (day === 2) {
+            return '[Во] dddd, [в] LT';
+        } else {
+            return '[В] dddd, [в] LT';
+        }
+    }
+}
+
+function lastWeekFormat(day, sameWeek) {
+    if (!sameWeek) {
+        switch (day) {
+            case 0:
+                return '[В прошлое] dddd, [в] LT';
+            case 1:
+            case 2:
+            case 4:
+                return '[В прошлый] dddd, [в] LT';
+            case 3:
+            case 5:
+            case 6:
+                return '[В прошлую] dddd, [в] LT';
+        }
+    } else {
+        if (day === 2) {
+            return '[Во] dddd, [в] LT';
+        } else {
+            return '[В] dddd, [в] LT';
+        }
+    }
+}
+
 export default moment.defineLocale('ru', {
     months: {
         format: 'января_февраля_марта_апреля_мая_июня_июля_августа_сентября_октября_ноября_декабря'.split(
@@ -112,48 +207,10 @@ export default moment.defineLocale('ru', {
         nextDay: '[Завтра, в] LT',
         lastDay: '[Вчера, в] LT',
         nextWeek: function (now) {
-            if (now.week() !== this.week()) {
-                switch (this.day()) {
-                    case 0:
-                        return '[В следующее] dddd, [в] LT';
-                    case 1:
-                    case 2:
-                    case 4:
-                        return '[В следующий] dddd, [в] LT';
-                    case 3:
-                    case 5:
-                    case 6:
-                        return '[В следующую] dddd, [в] LT';
-                }
-            } else {
-                if (this.day() === 2) {
-                    return '[Во] dddd, [в] LT';
-                } else {
-                    return '[В] dddd, [в] LT';
-                }
-            }
+            return nextWeekFormat(this.day(), now.week() === this.week());
         },
         lastWeek: function (now) {
-            if (now.week() !== this.week()) {
-                switch (this.day()) {
-                    case 0:
-                        return '[В прошлое] dddd, [в] LT';
-                    case 1:
-                    case 2:
-                    case 4:
-                        return '[В прошлый] dddd, [в] LT';
-                    case 3:
-                    case 5:
-                    case 6:
-                        return '[В прошлую] dddd, [в] LT';
-                }
-            } else {
-                if (this.day() === 2) {
-                    return '[Во] dddd, [в] LT';
-                } else {
-                    return '[В] dddd, [в] LT';
-                }
-            }
+            return lastWeekFormat(this.day(), now.week() === this.week());
         },
         sameElse: 'L',
     },
@@ -176,36 +233,10 @@ export default moment.defineLocale('ru', {
         yy: relativeTimeWithPlural,
     },
     meridiemParse: /ночи|утра|дня|вечера/i,
-    isPM: function (input) {
-        return /^(дня|вечера)$/.test(input);
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 4) {
-            return 'ночи';
-        } else if (hour < 12) {
-            return 'утра';
-        } else if (hour < 17) {
-            return 'дня';
-        } else {
-            return 'вечера';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     dayOfMonthOrdinalParse: /\d{1,2}-(й|го|я)/,
-    ordinal: function (number, period) {
-        switch (period) {
-            case 'M':
-            case 'd':
-            case 'DDD':
-                return number + '-й';
-            case 'D':
-                return number + '-го';
-            case 'w':
-            case 'W':
-                return number + '-я';
-            default:
-                return number;
-        }
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

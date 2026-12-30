@@ -13,6 +13,31 @@ monthsParse[7] = /^agustus|^agu|^agt/i;
 longMonthsParse[7] = /^agustus$/i;
 shortMonthsParse[7] = /^agu$|^agt$/i;
 
+function meridiem(hours, minutes, isLower) {
+    if (hours < 11) {
+        return 'pagi';
+    } else if (hours < 15) {
+        return 'siang';
+    } else if (hours < 19) {
+        return 'sore';
+    } else {
+        return 'malam';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'pagi') {
+        return hour;
+    } else if (meridiem === 'siang') {
+        return hour >= 11 ? hour : hour + 12;
+    } else if (meridiem === 'sore' || meridiem === 'malam') {
+        return hour + 12;
+    }
+}
+
 export default moment.defineLocale('id', {
     months: 'Januari_Februari_Maret_April_Mei_Juni_Juli_Agustus_September_Oktober_November_Desember'.split(
         '_'
@@ -33,29 +58,8 @@ export default moment.defineLocale('id', {
         LLLL: 'dddd, D MMMM YYYY [pukul] HH.mm',
     },
     meridiemParse: /pagi|siang|sore|malam/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'pagi') {
-            return hour;
-        } else if (meridiem === 'siang') {
-            return hour >= 11 ? hour : hour + 12;
-        } else if (meridiem === 'sore' || meridiem === 'malam') {
-            return hour + 12;
-        }
-    },
-    meridiem: function (hours, minutes, isLower) {
-        if (hours < 11) {
-            return 'pagi';
-        } else if (hours < 15) {
-            return 'siang';
-        } else if (hours < 19) {
-            return 'sore';
-        } else {
-            return 'malam';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[Hari ini pukul] LT',
         nextDay: '[Besok pukul] LT',

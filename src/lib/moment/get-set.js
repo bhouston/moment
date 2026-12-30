@@ -46,6 +46,10 @@ export function get(mom, unit) {
     }
 }
 
+function dayInYear(year, month, date) {
+    return date === 29 && month === 1 && !isLeapYear(year) ? 28 : date;
+}
+
 export function set(mom, unit, value) {
     var d, isUTC, year, month, date;
 
@@ -82,7 +86,7 @@ export function set(mom, unit, value) {
     year = value;
     month = mom.month();
     date = mom.date();
-    date = date === 29 && month === 1 && !isLeapYear(year) ? 28 : date;
+    date = dayInYear(year, month, date);
     void (isUTC
         ? d.setUTCFullYear(year, month, date)
         : d.setFullYear(year, month, date));

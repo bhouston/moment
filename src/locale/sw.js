@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var relativeTime = {
+const relativeTime = {
     ss: 'sekunde %d',
     m: 'dakika moja',
     mm: 'dakika %d',
@@ -19,7 +19,7 @@ var relativeTime = {
 };
 
 function relativeTimeWithSuffix(number, withoutSuffix, key, isFuture) {
-    var output = relativeTime[key].replace(/%d/i, number);
+    var output = relativeTime[key].replace(/%d/i, String(number));
 
     if (withoutSuffix || isFuture) {
         return output;
@@ -42,6 +42,10 @@ function relativeTimeWithSuffix(number, withoutSuffix, key, isFuture) {
         case 'yy':
             return output + ' iliyopita';
     }
+}
+
+function past(output) {
+    return output === 'hivi punde' ? 'tokea ' + output : output;
 }
 
 export default moment.defineLocale('sw', {
@@ -74,9 +78,7 @@ export default moment.defineLocale('sw', {
     },
     relativeTime: {
         future: '%s baadaye',
-        past: function (output) {
-            return output === 'hivi punde' ? 'tokea ' + output : output;
-        },
+        past: past,
         s: 'hivi punde',
         ss: relativeTimeWithSuffix,
         m: relativeTimeWithSuffix,

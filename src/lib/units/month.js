@@ -15,7 +15,7 @@ import { MONTH } from './constants';
 import toInt from '../utils/to-int';
 import isArray from '../utils/is-array';
 import isNumber from '../utils/is-number';
-import mod from '../utils/mod';
+import { default as mod } from '../utils/mod';
 import indexOf from '../utils/index-of';
 import { createUTC } from '../create/utc';
 import getParsingFlags from '../create/parsing-flags';
@@ -26,7 +26,7 @@ export function daysInMonth(year, month) {
         return NaN;
     }
     var modMonth = mod(month, 12);
-    year += (month - modMonth) / 12;
+    year += Math.floor(month / 12);
     return modMonth === 1
         ? isLeapYear(year)
             ? 29
@@ -318,11 +318,11 @@ export function monthsRegex(isStrict) {
     }
 }
 
-function computeMonthsParse() {
-    function cmpLenRev(a, b) {
-        return b.length - a.length;
-    }
+function cmpLenRev(a, b) {
+    return b.length - a.length;
+}
 
+function computeMonthsParse() {
     var shortPieces = [],
         longPieces = [],
         mixedPieces = [],

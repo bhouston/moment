@@ -5,6 +5,22 @@
 import moment from '../moment';
 
 /*jshint -W100*/
+function meridiem(hours, minutes, isLower) {
+    if (hours > 11) {
+        return isLower ? 'ප.ව.' : 'පස් වරු';
+    } else {
+        return isLower ? 'පෙ.ව.' : 'පෙර වරු';
+    }
+}
+
+function isPM(input) {
+    return input === 'ප.ව.' || input === 'පස් වරු';
+}
+
+function ordinal(number) {
+    return number + ' වැනි';
+}
+
 export default moment.defineLocale('si', {
     months: 'ජනවාරි_පෙබරවාරි_මාර්තු_අප්‍රේල්_මැයි_ජූනි_ජූලි_අගෝස්තු_සැප්තැම්බර්_ඔක්තෝබර්_නොවැම්බර්_දෙසැම්බර්'.split(
         '_'
@@ -52,18 +68,8 @@ export default moment.defineLocale('si', {
         yy: 'වසර %d',
     },
     dayOfMonthOrdinalParse: /\d{1,2} වැනි/,
-    ordinal: function (number) {
-        return number + ' වැනි';
-    },
+    ordinal: ordinal,
     meridiemParse: /පෙර වරු|පස් වරු|පෙ.ව|ප.ව./,
-    isPM: function (input) {
-        return input === 'ප.ව.' || input === 'පස් වරු';
-    },
-    meridiem: function (hours, minutes, isLower) {
-        if (hours > 11) {
-            return isLower ? 'ප.ව.' : 'පස් වරු';
-        } else {
-            return isLower ? 'පෙ.ව.' : 'පෙර වරු';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
 });

@@ -4,13 +4,19 @@
 
 import moment from '../moment';
 
-function relativeTimeWithMutation(number, withoutSuffix, key) {
-    var format = {
+const units = {
         mm: 'munutenn',
         MM: 'miz',
         dd: 'devezh',
+    },
+    mutationTable = {
+        m: 'v',
+        b: 'v',
+        d: 'z',
     };
-    return number + ' ' + mutation(format[key], number);
+
+function relativeTimeWithMutation(number, withoutSuffix, key) {
+    return number + ' ' + mutation(units[key], number);
 }
 function specialMutationForYears(number) {
     switch (lastNumber(number)) {
@@ -37,11 +43,6 @@ function mutation(text, number) {
     return text;
 }
 function softMutation(text) {
-    var mutationTable = {
-        m: 'v',
-        b: 'v',
-        d: 'z',
-    };
     if (mutationTable[text.charAt(0)] === undefined) {
         return text;
     }
@@ -95,6 +96,19 @@ var monthsParse = [
         /^Gw/i,
         /^Sa/i,
     ];
+
+function meridiem(hour, minute, isLower) {
+    return hour < 12 ? 'a.m.' : 'g.m.';
+}
+
+function isPM(token) {
+    return token === 'g.m.';
+}
+
+function ordinal(number) {
+    var output = number === 1 ? 'añ' : 'vet';
+    return number + output;
+}
 
 export default moment.defineLocale('br', {
     months: 'Genver_Cʼhwevrer_Meurzh_Ebrel_Mae_Mezheven_Gouere_Eost_Gwengolo_Here_Du_Kerzu'.split(
@@ -150,19 +164,12 @@ export default moment.defineLocale('br', {
         yy: specialMutationForYears,
     },
     dayOfMonthOrdinalParse: /\d{1,2}(añ|vet)/,
-    ordinal: function (number) {
-        var output = number === 1 ? 'añ' : 'vet';
-        return number + output;
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.
     },
     meridiemParse: /a.m.|g.m./, // goude merenn | a-raok merenn
-    isPM: function (token) {
-        return token === 'g.m.';
-    },
-    meridiem: function (hour, minute, isLower) {
-        return hour < 12 ? 'a.m.' : 'g.m.';
-    },
+    isPM: isPM,
+    meridiem: meridiem,
 });

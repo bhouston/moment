@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '੧',
         2: '੨',
         3: '੩',
@@ -28,6 +28,43 @@ var symbolMap = {
         '੯': '9',
         '੦': '0',
     };
+
+function meridiem(hour, minute, isLower) {
+    if (hour < 4) {
+        return 'ਰਾਤ';
+    } else if (hour < 10) {
+        return 'ਸਵੇਰ';
+    } else if (hour < 17) {
+        return 'ਦੁਪਹਿਰ';
+    } else if (hour < 20) {
+        return 'ਸ਼ਾਮ';
+    } else {
+        return 'ਰਾਤ';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'ਰਾਤ') {
+        return hour < 4 ? hour : hour + 12;
+    } else if (meridiem === 'ਸਵੇਰ') {
+        return hour;
+    } else if (meridiem === 'ਦੁਪਹਿਰ') {
+        return hour >= 10 ? hour : hour + 12;
+    } else if (meridiem === 'ਸ਼ਾਮ') {
+        return hour + 12;
+    }
+}
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
+}
 
 export default moment.defineLocale('pa-in', {
     // There are months name as per Nanakshahi Calendar but they are not used as rigidly in modern Punjabi.
@@ -76,45 +113,16 @@ export default moment.defineLocale('pa-in', {
         yy: '%d ਸਾਲ',
     },
     preparse: function (string) {
-        return string.replace(/[੧੨੩੪੫੬੭੮੯੦]/g, function (match) {
-            return numberMap[match];
-        });
+        return string.replace(/[੧੨੩੪੫੬੭੮੯੦]/g, toAsciiDigit);
     },
     postformat: function (string) {
-        return string.replace(/\d/g, function (match) {
-            return symbolMap[match];
-        });
+        return string.replace(/\d/g, toLocalDigit);
     },
     // Punjabi notation for meridiems are quite fuzzy in practice. While there exists
     // a rigid notion of a 'Pahar' it is not used as rigidly in modern Punjabi.
     meridiemParse: /ਰਾਤ|ਸਵੇਰ|ਦੁਪਹਿਰ|ਸ਼ਾਮ/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'ਰਾਤ') {
-            return hour < 4 ? hour : hour + 12;
-        } else if (meridiem === 'ਸਵੇਰ') {
-            return hour;
-        } else if (meridiem === 'ਦੁਪਹਿਰ') {
-            return hour >= 10 ? hour : hour + 12;
-        } else if (meridiem === 'ਸ਼ਾਮ') {
-            return hour + 12;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 4) {
-            return 'ਰਾਤ';
-        } else if (hour < 10) {
-            return 'ਸਵੇਰ';
-        } else if (hour < 17) {
-            return 'ਦੁਪਹਿਰ';
-        } else if (hour < 20) {
-            return 'ਸ਼ਾਮ';
-        } else {
-            return 'ਰਾਤ';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     week: {
         dow: 0, // Sunday is the first day of the week.
         doy: 6, // The week that contains Jan 6th is the first week of the year.

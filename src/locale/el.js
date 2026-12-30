@@ -11,6 +11,27 @@ function isFunction(input) {
     );
 }
 
+function meridiem(hours, minutes, isLower) {
+    if (hours > 11) {
+        return isLower ? 'μμ' : 'ΜΜ';
+    } else {
+        return isLower ? 'πμ' : 'ΠΜ';
+    }
+}
+
+function lastWeekFormat(day) {
+    switch (day) {
+        case 6:
+            return '[το προηγούμενο] dddd [{}] LT';
+        default:
+            return '[την προηγούμενη] dddd [{}] LT';
+    }
+}
+
+function article(hours) {
+    return hours % 12 === 1 ? 'στη' : 'στις';
+}
+
 export default moment.defineLocale('el', {
     monthsNominativeEl:
         'Ιανουάριος_Φεβρουάριος_Μάρτιος_Απρίλιος_Μάιος_Ιούνιος_Ιούλιος_Αύγουστος_Σεπτέμβριος_Οκτώβριος_Νοέμβριος_Δεκέμβριος'.split(
@@ -39,13 +60,7 @@ export default moment.defineLocale('el', {
     ),
     weekdaysShort: 'Κυρ_Δευ_Τρι_Τετ_Πεμ_Παρ_Σαβ'.split('_'),
     weekdaysMin: 'Κυ_Δε_Τρ_Τε_Πε_Πα_Σα'.split('_'),
-    meridiem: function (hours, minutes, isLower) {
-        if (hours > 11) {
-            return isLower ? 'μμ' : 'ΜΜ';
-        } else {
-            return isLower ? 'πμ' : 'ΠΜ';
-        }
-    },
+    meridiem: meridiem,
     isPM: function (input) {
         return (input + '').toLowerCase()[0] === 'μ';
     },
@@ -64,12 +79,7 @@ export default moment.defineLocale('el', {
         nextWeek: 'dddd [{}] LT',
         lastDay: '[Χθες {}] LT',
         lastWeek: function () {
-            switch (this.day()) {
-                case 6:
-                    return '[το προηγούμενο] dddd [{}] LT';
-                default:
-                    return '[την προηγούμενη] dddd [{}] LT';
-            }
+            return lastWeekFormat(this.day());
         },
         sameElse: 'L',
     },
@@ -79,7 +89,7 @@ export default moment.defineLocale('el', {
         if (isFunction(output)) {
             output = output.apply(mom);
         }
-        return output.replace('{}', hours % 12 === 1 ? 'στη' : 'στις');
+        return output.replace('{}', article(hours));
     },
     relativeTime: {
         future: 'σε %s',

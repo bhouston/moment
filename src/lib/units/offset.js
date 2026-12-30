@@ -57,11 +57,20 @@ addParseToken(['Z', 'ZZ'], function (input, array, config) {
 // '-1530'  > ['-15', '30']
 var chunkOffset = /([\+\-]|\d\d)/gi;
 
+function signedOffset(sign, hours, minutes) {
+    var total = hours * 60 + minutes;
+
+    if (minutes > 59 || (sign === '+' ? total > 14 * 60 : total > 12 * 60)) {
+        return null;
+    }
+
+    return total === 0 ? 0 : sign === '+' ? total : -total;
+}
+
 function offsetFromString(matcher, string) {
     var matches = (string || '').match(matcher),
         chunk,
-        parts,
-        minutes;
+        parts;
 
     if (matches === null) {
         return null;
@@ -69,16 +78,7 @@ function offsetFromString(matcher, string) {
 
     chunk = matches[matches.length - 1] || [];
     parts = (chunk + '').match(chunkOffset) || ['-', 0, 0];
-    minutes = +(parts[1] * 60) + toInt(parts[2]);
-
-    if (
-        toInt(parts[2]) > 59 ||
-        (parts[0] === '+' ? minutes > 14 * 60 : minutes > 12 * 60)
-    ) {
-        return null;
-    }
-
-    return minutes === 0 ? 0 : parts[0] === '+' ? minutes : -minutes;
+    return signedOffset(parts[0], +parts[1], toInt(parts[2]));
 }
 
 // Return a moment from input, that is local/utc/zone equivalent to model.

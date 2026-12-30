@@ -5,18 +5,18 @@
 
 import moment from '../moment';
 
-var units = {
-    ss: 'sekundes_sekundēm_sekunde_sekundes'.split('_'),
-    m: 'minūtes_minūtēm_minūte_minūtes'.split('_'),
-    mm: 'minūtes_minūtēm_minūte_minūtes'.split('_'),
-    h: 'stundas_stundām_stunda_stundas'.split('_'),
-    hh: 'stundas_stundām_stunda_stundas'.split('_'),
-    d: 'dienas_dienām_diena_dienas'.split('_'),
-    dd: 'dienas_dienām_diena_dienas'.split('_'),
-    M: 'mēneša_mēnešiem_mēnesis_mēneši'.split('_'),
-    MM: 'mēneša_mēnešiem_mēnesis_mēneši'.split('_'),
-    y: 'gada_gadiem_gads_gadi'.split('_'),
-    yy: 'gada_gadiem_gads_gadi'.split('_'),
+const units = {
+    ss: 'sekundes_sekundēm_sekunde_sekundes',
+    m: 'minūtes_minūtēm_minūte_minūtes',
+    mm: 'minūtes_minūtēm_minūte_minūtes',
+    h: 'stundas_stundām_stunda_stundas',
+    hh: 'stundas_stundām_stunda_stundas',
+    d: 'dienas_dienām_diena_dienas',
+    dd: 'dienas_dienām_diena_dienas',
+    M: 'mēneša_mēnešiem_mēnesis_mēneši',
+    MM: 'mēneša_mēnešiem_mēnesis_mēneši',
+    y: 'gada_gadiem_gads_gadi',
+    yy: 'gada_gadiem_gads_gadi',
 };
 /**
  * @param withoutSuffix boolean true = a length of time; false = before/after a period of time.
@@ -32,10 +32,12 @@ function format(forms, number, withoutSuffix) {
     }
 }
 function relativeTimeWithPlural(number, withoutSuffix, key) {
-    return number + ' ' + format(units[key], number, withoutSuffix);
+    const forms = units[key].split('_');
+    return String(number) + ' ' + format(forms, number, withoutSuffix);
 }
 function relativeTimeWithSingular(number, withoutSuffix, key) {
-    return format(units[key], number, withoutSuffix);
+    const forms = units[key].split('_');
+    return format(forms, number, withoutSuffix);
 }
 function relativeSeconds(number, withoutSuffix) {
     return withoutSuffix ? 'dažas sekundes' : 'dažām sekundēm';

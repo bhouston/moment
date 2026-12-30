@@ -126,12 +126,20 @@ export function localeErasParse(eraName, format, strict) {
     }
 }
 
+function eraYearOf(year, firstYear, offset, dir) {
+    return (year - firstYear) * dir + offset;
+}
+
+function yearOfEraYear(eraYear, firstYear, offset, dir) {
+    return firstYear + (eraYear - offset) * dir;
+}
+
 export function localeErasConvertYear(era, year) {
     var dir = era.since <= era.until ? +1 : -1;
     if (year === undefined) {
         return moment(era.since).year();
     } else {
-        return moment(era.since).year() + (year - era.offset) * dir;
+        return yearOfEraYear(year, moment(era.since).year(), era.offset, dir);
     }
 }
 
@@ -211,9 +219,11 @@ export function getEraYear() {
             (eras[i].since <= val && val <= eras[i].until) ||
             (eras[i].until <= val && val <= eras[i].since)
         ) {
-            return (
-                (this.year() - moment(eras[i].since).year()) * dir +
-                eras[i].offset
+            return eraYearOf(
+                this.year(),
+                moment(eras[i].since).year(),
+                eras[i].offset,
+                dir
             );
         }
     }

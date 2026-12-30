@@ -4,6 +4,21 @@
 
 import moment from '../moment';
 
+function ordinal(number) {
+    var b = number % 10,
+        output =
+            Math.floor((number % 100) / 10) === 1
+                ? 'th'
+                : b === 1
+                  ? 'st'
+                  : b === 2
+                    ? 'nd'
+                    : b === 3
+                      ? 'rd'
+                      : 'th';
+    return number + output;
+}
+
 export default moment.defineLocale('x-pseudo', {
     months: 'J~áñúá~rý_F~ébrú~árý_~Márc~h_Áp~ríl_~Máý_~Júñé~_Júl~ý_Áú~gúst~_Sép~témb~ér_Ó~ctób~ér_Ñ~óvém~bér_~Décé~mbér'.split(
         '_'
@@ -52,20 +67,7 @@ export default moment.defineLocale('x-pseudo', {
         yy: '%d ý~éárs',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(th|st|nd|rd)/,
-    ordinal: function (number) {
-        var b = number % 10,
-            output =
-                ~~((number % 100) / 10) === 1
-                    ? 'th'
-                    : b === 1
-                      ? 'st'
-                      : b === 2
-                        ? 'nd'
-                        : b === 3
-                          ? 'rd'
-                          : 'th';
-        return number + output;
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

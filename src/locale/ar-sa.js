@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '١',
         2: '٢',
         3: '٣',
@@ -29,6 +29,26 @@ var symbolMap = {
         '٠': '0',
     };
 
+function meridiem(hour, minute, isLower) {
+    if (hour < 12) {
+        return 'ص';
+    } else {
+        return 'م';
+    }
+}
+
+function isPM(input) {
+    return 'م' === input;
+}
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
+}
+
 export default moment.defineLocale('ar-sa', {
     months: 'يناير_فبراير_مارس_أبريل_مايو_يونيو_يوليو_أغسطس_سبتمبر_أكتوبر_نوفمبر_ديسمبر'.split(
         '_'
@@ -50,16 +70,8 @@ export default moment.defineLocale('ar-sa', {
         LLLL: 'dddd D MMMM YYYY HH:mm',
     },
     meridiemParse: /ص|م/,
-    isPM: function (input) {
-        return 'م' === input;
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 12) {
-            return 'ص';
-        } else {
-            return 'م';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[اليوم على الساعة] LT',
         nextDay: '[غدا على الساعة] LT',
@@ -85,18 +97,10 @@ export default moment.defineLocale('ar-sa', {
         yy: '%d سنوات',
     },
     preparse: function (string) {
-        return string
-            .replace(/[١٢٣٤٥٦٧٨٩٠]/g, function (match) {
-                return numberMap[match];
-            })
-            .replace(/،/g, ',');
+        return string.replace(/[١٢٣٤٥٦٧٨٩٠]/g, toAsciiDigit).replace(/،/g, ',');
     },
     postformat: function (string) {
-        return string
-            .replace(/\d/g, function (match) {
-                return symbolMap[match];
-            })
-            .replace(/,/g, '،');
+        return string.replace(/\d/g, toLocalDigit).replace(/,/g, '،');
     },
     week: {
         dow: 0, // Sunday is the first day of the week.

@@ -4,6 +4,10 @@
 
 import moment from '../moment';
 
+function ordinal(number) {
+    return number;
+}
+
 export default moment.defineLocale('tl-ph', {
     months: 'Enero_Pebrero_Marso_Abril_Mayo_Hunyo_Hulyo_Agosto_Setyembre_Oktubre_Nobyembre_Disyembre'.split(
         '_'
@@ -47,9 +51,7 @@ export default moment.defineLocale('tl-ph', {
         yy: '%d taon',
     },
     dayOfMonthOrdinalParse: /\d{1,2}/,
-    ordinal: function (number) {
-        return number;
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

@@ -4,6 +4,24 @@
 
 import moment from '../moment';
 
+function meridiem(hours, minutes, isLower) {
+    if (hours < 12) {
+        return isLower ? 'vm' : 'VM';
+    } else {
+        return isLower ? 'nm' : 'NM';
+    }
+}
+
+function isPM(input) {
+    return /^nm$/i.test(input);
+}
+
+function ordinal(number) {
+    return (
+        number + (number === 1 || number === 8 || number >= 20 ? 'ste' : 'de')
+    ); // Thanks to Joris Röling : https://github.com/jjupiter
+}
+
 export default moment.defineLocale('af', {
     months: 'Januarie_Februarie_Maart_April_Mei_Junie_Julie_Augustus_September_Oktober_November_Desember'.split(
         '_'
@@ -15,16 +33,8 @@ export default moment.defineLocale('af', {
     weekdaysShort: 'Son_Maa_Din_Woe_Don_Vry_Sat'.split('_'),
     weekdaysMin: 'So_Ma_Di_Wo_Do_Vr_Sa'.split('_'),
     meridiemParse: /vm|nm/i,
-    isPM: function (input) {
-        return /^nm$/i.test(input);
-    },
-    meridiem: function (hours, minutes, isLower) {
-        if (hours < 12) {
-            return isLower ? 'vm' : 'VM';
-        } else {
-            return isLower ? 'nm' : 'NM';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     longDateFormat: {
         LT: 'HH:mm',
         LTS: 'HH:mm:ss',
@@ -58,12 +68,7 @@ export default moment.defineLocale('af', {
         yy: '%d jaar',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(ste|de)/,
-    ordinal: function (number) {
-        return (
-            number +
-            (number === 1 || number === 8 || number >= 20 ? 'ste' : 'de')
-        ); // Thanks to Joris Röling : https://github.com/jjupiter
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Maandag is die eerste dag van die week.
         doy: 4, // Die week wat die 4de Januarie bevat is die eerste week van die jaar.

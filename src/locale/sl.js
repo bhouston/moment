@@ -88,6 +88,38 @@ function processRelativeTime(number, withoutSuffix, key, isFuture) {
     }
 }
 
+function nextWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[v] [nedeljo] [ob] LT';
+        case 3:
+            return '[v] [sredo] [ob] LT';
+        case 6:
+            return '[v] [soboto] [ob] LT';
+        case 1:
+        case 2:
+        case 4:
+        case 5:
+            return '[v] dddd [ob] LT';
+    }
+}
+
+function lastWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[prejšnjo] [nedeljo] [ob] LT';
+        case 3:
+            return '[prejšnjo] [sredo] [ob] LT';
+        case 6:
+            return '[prejšnjo] [soboto] [ob] LT';
+        case 1:
+        case 2:
+        case 4:
+        case 5:
+            return '[prejšnji] dddd [ob] LT';
+    }
+}
+
 export default moment.defineLocale('sl', {
     months: 'januar_februar_marec_april_maj_junij_julij_avgust_september_oktober_november_december'.split(
         '_'
@@ -114,35 +146,11 @@ export default moment.defineLocale('sl', {
         nextDay: '[jutri ob] LT',
 
         nextWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[v] [nedeljo] [ob] LT';
-                case 3:
-                    return '[v] [sredo] [ob] LT';
-                case 6:
-                    return '[v] [soboto] [ob] LT';
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                    return '[v] dddd [ob] LT';
-            }
+            return nextWeekFormat(this.day());
         },
         lastDay: '[včeraj ob] LT',
         lastWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[prejšnjo] [nedeljo] [ob] LT';
-                case 3:
-                    return '[prejšnjo] [sredo] [ob] LT';
-                case 6:
-                    return '[prejšnjo] [soboto] [ob] LT';
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                    return '[prejšnji] dddd [ob] LT';
-            }
+            return lastWeekFormat(this.day());
         },
         sameElse: 'L',
     },

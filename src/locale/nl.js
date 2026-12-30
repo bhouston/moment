@@ -26,6 +26,12 @@ var monthsShortWithDots =
     monthsRegex =
         /^(januari|februari|maart|april|mei|ju[nl]i|augustus|september|oktober|november|december|jan\.?|feb\.?|mrt\.?|apr\.?|ju[nl]\.?|aug\.?|sep\.?|okt\.?|nov\.?|dec\.?)/i;
 
+function ordinal(number) {
+    return (
+        number + (number === 1 || number === 8 || number >= 20 ? 'ste' : 'de')
+    );
+}
+
 export default moment.defineLocale('nl', {
     months: 'januari_februari_maart_april_mei_juni_juli_augustus_september_oktober_november_december'.split(
         '_'
@@ -91,12 +97,7 @@ export default moment.defineLocale('nl', {
         yy: '%d jaar',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(ste|de)/,
-    ordinal: function (number) {
-        return (
-            number +
-            (number === 1 || number === 8 || number >= 20 ? 'ste' : 'de')
-        );
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

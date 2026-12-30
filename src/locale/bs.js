@@ -77,6 +77,37 @@ function translate(number, withoutSuffix, key) {
     }
 }
 
+function nextWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[u] [nedjelju] [u] LT';
+        case 3:
+            return '[u] [srijedu] [u] LT';
+        case 6:
+            return '[u] [subotu] [u] LT';
+        case 1:
+        case 2:
+        case 4:
+        case 5:
+            return '[u] dddd [u] LT';
+    }
+}
+
+function lastWeekFormat(day) {
+    switch (day) {
+        case 0:
+        case 3:
+            return '[prošlu] dddd [u] LT';
+        case 6:
+            return '[prošle] [subote] [u] LT';
+        case 1:
+        case 2:
+        case 4:
+        case 5:
+            return '[prošli] dddd [u] LT';
+    }
+}
+
 export default moment.defineLocale('bs', {
     months: 'januar_februar_mart_april_maj_juni_juli_august_septembar_oktobar_novembar_decembar'.split(
         '_'
@@ -104,34 +135,11 @@ export default moment.defineLocale('bs', {
         sameDay: '[danas u] LT',
         nextDay: '[sutra u] LT',
         nextWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[u] [nedjelju] [u] LT';
-                case 3:
-                    return '[u] [srijedu] [u] LT';
-                case 6:
-                    return '[u] [subotu] [u] LT';
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                    return '[u] dddd [u] LT';
-            }
+            return nextWeekFormat(this.day());
         },
         lastDay: '[jučer u] LT',
         lastWeek: function () {
-            switch (this.day()) {
-                case 0:
-                case 3:
-                    return '[prošlu] dddd [u] LT';
-                case 6:
-                    return '[prošle] [subote] [u] LT';
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                    return '[prošli] dddd [u] LT';
-            }
+            return lastWeekFormat(this.day());
         },
         sameElse: 'L',
     },

@@ -30,6 +30,29 @@ function translate(number, withoutSuffix, key, isFuture) {
     }
 }
 
+function meridiem(hour, minute, isLower) {
+    if (hour < 12) {
+        return 'ҮӨ';
+    } else {
+        return 'ҮХ';
+    }
+}
+
+function isPM(input) {
+    return input === 'ҮХ';
+}
+
+function ordinal(number, period) {
+    switch (period) {
+        case 'd':
+        case 'D':
+        case 'DDD':
+            return number + ' өдөр';
+        default:
+            return number;
+    }
+}
+
 export default moment.defineLocale('mn', {
     months: 'Нэгдүгээр сар_Хоёрдугаар сар_Гуравдугаар сар_Дөрөвдүгээр сар_Тавдугаар сар_Зургадугаар сар_Долдугаар сар_Наймдугаар сар_Есдүгээр сар_Аравдугаар сар_Арван нэгдүгээр сар_Арван хоёрдугаар сар'.split(
         '_'
@@ -52,16 +75,8 @@ export default moment.defineLocale('mn', {
         LLLL: 'dddd, YYYY оны MMMMын D HH:mm',
     },
     meridiemParse: /ҮӨ|ҮХ/i,
-    isPM: function (input) {
-        return input === 'ҮХ';
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 12) {
-            return 'ҮӨ';
-        } else {
-            return 'ҮХ';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[Өнөөдөр] LT',
         nextDay: '[Маргааш] LT',
@@ -87,14 +102,5 @@ export default moment.defineLocale('mn', {
         yy: translate,
     },
     dayOfMonthOrdinalParse: /\d{1,2} өдөр/,
-    ordinal: function (number, period) {
-        switch (period) {
-            case 'd':
-            case 'D':
-            case 'DDD':
-                return number + ' өдөр';
-            default:
-                return number;
-        }
-    },
+    ordinal: ordinal,
 });

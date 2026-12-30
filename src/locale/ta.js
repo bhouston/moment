@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '௧',
         2: '௨',
         3: '௩',
@@ -28,6 +28,51 @@ var symbolMap = {
         '௯': '9',
         '௦': '0',
     };
+
+function meridiem(hour, minute, isLower) {
+    if (hour < 2) {
+        return ' யாமம்';
+    } else if (hour < 6) {
+        return ' வைகறை'; // வைகறை
+    } else if (hour < 10) {
+        return ' காலை'; // காலை
+    } else if (hour < 14) {
+        return ' நண்பகல்'; // நண்பகல்
+    } else if (hour < 18) {
+        return ' எற்பாடு'; // எற்பாடு
+    } else if (hour < 22) {
+        return ' மாலை'; // மாலை
+    } else {
+        return ' யாமம்';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'யாமம்') {
+        return hour < 2 ? hour : hour + 12;
+    } else if (meridiem === 'வைகறை' || meridiem === 'காலை') {
+        return hour;
+    } else if (meridiem === 'நண்பகல்') {
+        return hour >= 10 ? hour : hour + 12;
+    } else {
+        return hour + 12;
+    }
+}
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
+}
+
+function ordinal(number) {
+    return number + 'வது';
+}
 
 export default moment.defineLocale('ta', {
     months: 'ஜனவரி_பிப்ரவரி_மார்ச்_ஏப்ரல்_மே_ஜூன்_ஜூலை_ஆகஸ்ட்_செப்டெம்பர்_அக்டோபர்_நவம்பர்_டிசம்பர்'.split(
@@ -78,52 +123,17 @@ export default moment.defineLocale('ta', {
         yy: '%d ஆண்டுகள்',
     },
     dayOfMonthOrdinalParse: /\d{1,2}வது/,
-    ordinal: function (number) {
-        return number + 'வது';
-    },
+    ordinal: ordinal,
     preparse: function (string) {
-        return string.replace(/[௧௨௩௪௫௬௭௮௯௦]/g, function (match) {
-            return numberMap[match];
-        });
+        return string.replace(/[௧௨௩௪௫௬௭௮௯௦]/g, toAsciiDigit);
     },
     postformat: function (string) {
-        return string.replace(/\d/g, function (match) {
-            return symbolMap[match];
-        });
+        return string.replace(/\d/g, toLocalDigit);
     },
     // refer http://ta.wikipedia.org/s/1er1
     meridiemParse: /யாமம்|வைகறை|காலை|நண்பகல்|எற்பாடு|மாலை/,
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 2) {
-            return ' யாமம்';
-        } else if (hour < 6) {
-            return ' வைகறை'; // வைகறை
-        } else if (hour < 10) {
-            return ' காலை'; // காலை
-        } else if (hour < 14) {
-            return ' நண்பகல்'; // நண்பகல்
-        } else if (hour < 18) {
-            return ' எற்பாடு'; // எற்பாடு
-        } else if (hour < 22) {
-            return ' மாலை'; // மாலை
-        } else {
-            return ' யாமம்';
-        }
-    },
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'யாமம்') {
-            return hour < 2 ? hour : hour + 12;
-        } else if (meridiem === 'வைகறை' || meridiem === 'காலை') {
-            return hour;
-        } else if (meridiem === 'நண்பகல்') {
-            return hour >= 10 ? hour : hour + 12;
-        } else {
-            return hour + 12;
-        }
-    },
+    meridiem: meridiem,
+    meridiemHour: meridiemHour,
     week: {
         dow: 0, // Sunday is the first day of the week.
         doy: 6, // The week that contains Jan 6th is the first week of the year.

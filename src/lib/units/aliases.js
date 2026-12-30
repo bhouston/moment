@@ -1,6 +1,6 @@
 import hasOwnProp from '../utils/has-own-prop';
 
-var aliases = {
+const aliases = {
     D: 'date',
     dates: 'date',
     date: 'date',

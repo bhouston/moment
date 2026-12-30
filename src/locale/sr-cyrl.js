@@ -20,16 +20,7 @@ var translator = {
         y: ['једну годину', 'једне године'],
         yy: ['годину', 'године', 'година'],
     },
-    correctGrammaticalCase: function (number, wordKey) {
-        if (
-            number % 10 >= 1 &&
-            number % 10 <= 4 &&
-            (number % 100 < 10 || number % 100 >= 20)
-        ) {
-            return number % 10 === 1 ? wordKey[0] : wordKey[1];
-        }
-        return wordKey[2];
-    },
+    correctGrammaticalCase: correctGrammaticalCase,
     translate: function (number, withoutSuffix, key, isFuture) {
         var wordKey = translator.words[key],
             word;
@@ -49,6 +40,46 @@ var translator = {
         return number + ' ' + word;
     },
 };
+
+function nextWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[у] [недељу] [у] LT';
+        case 3:
+            return '[у] [среду] [у] LT';
+        case 6:
+            return '[у] [суботу] [у] LT';
+        case 1:
+        case 2:
+        case 4:
+        case 5:
+            return '[у] dddd [у] LT';
+    }
+}
+
+function lastWeekFormat(day) {
+    const lastWeekDays = [
+        '[прошле] [недеље] [у] LT',
+        '[прошлог] [понедељка] [у] LT',
+        '[прошлог] [уторка] [у] LT',
+        '[прошле] [среде] [у] LT',
+        '[прошлог] [четвртка] [у] LT',
+        '[прошлог] [петка] [у] LT',
+        '[прошле] [суботе] [у] LT',
+    ];
+    return lastWeekDays[day];
+}
+
+function correctGrammaticalCase(number, wordKey) {
+    if (
+        number % 10 >= 1 &&
+        number % 10 <= 4 &&
+        (number % 100 < 10 || number % 100 >= 20)
+    ) {
+        return number % 10 === 1 ? wordKey[0] : wordKey[1];
+    }
+    return wordKey[2];
+}
 
 export default moment.defineLocale('sr-cyrl', {
     months: 'јануар_фебруар_март_април_мај_јун_јул_август_септембар_октобар_новембар_децембар'.split(
@@ -73,32 +104,11 @@ export default moment.defineLocale('sr-cyrl', {
         sameDay: '[данас у] LT',
         nextDay: '[сутра у] LT',
         nextWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[у] [недељу] [у] LT';
-                case 3:
-                    return '[у] [среду] [у] LT';
-                case 6:
-                    return '[у] [суботу] [у] LT';
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                    return '[у] dddd [у] LT';
-            }
+            return nextWeekFormat(this.day());
         },
         lastDay: '[јуче у] LT',
         lastWeek: function () {
-            var lastWeekDays = [
-                '[прошле] [недеље] [у] LT',
-                '[прошлог] [понедељка] [у] LT',
-                '[прошлог] [уторка] [у] LT',
-                '[прошле] [среде] [у] LT',
-                '[прошлог] [четвртка] [у] LT',
-                '[прошлог] [петка] [у] LT',
-                '[прошле] [суботе] [у] LT',
-            ];
-            return lastWeekDays[this.day()];
+            return lastWeekFormat(this.day());
         },
         sameElse: 'L',
     },

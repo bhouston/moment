@@ -5,8 +5,15 @@
 
 import moment from '../moment';
 
-var weekEndings =
-    'vasárnap hétfőn kedden szerdán csütörtökön pénteken szombaton'.split(' ');
+const weekEndings = [
+    'vasárnap',
+    'hétfőn',
+    'kedden',
+    'szerdán',
+    'csütörtökön',
+    'pénteken',
+    'szombaton',
+];
 function translate(number, withoutSuffix, key, isFuture) {
     var num = number;
     switch (key) {
@@ -41,13 +48,20 @@ function translate(number, withoutSuffix, key, isFuture) {
     }
     return '';
 }
-function week(isFuture) {
-    return (
-        (isFuture ? '' : '[múlt] ') +
-        '[' +
-        weekEndings[this.day()] +
-        '] LT[-kor]'
-    );
+function week(isFuture, day) {
+    return (isFuture ? '' : '[múlt] ') + '[' + weekEndings[day] + '] LT[-kor]';
+}
+
+function meridiem(hours, minutes, isLower) {
+    if (hours < 12) {
+        return isLower === true ? 'de' : 'DE';
+    } else {
+        return isLower === true ? 'du' : 'DU';
+    }
+}
+
+function isPM(input) {
+    return input.charAt(1).toLowerCase() === 'u';
 }
 
 export default moment.defineLocale('hu', {
@@ -71,25 +85,17 @@ export default moment.defineLocale('hu', {
         LLLL: 'YYYY. MMMM D., dddd H:mm',
     },
     meridiemParse: /de|du/i,
-    isPM: function (input) {
-        return input.charAt(1).toLowerCase() === 'u';
-    },
-    meridiem: function (hours, minutes, isLower) {
-        if (hours < 12) {
-            return isLower === true ? 'de' : 'DE';
-        } else {
-            return isLower === true ? 'du' : 'DU';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[ma] LT[-kor]',
         nextDay: '[holnap] LT[-kor]',
         nextWeek: function () {
-            return week.call(this, true);
+            return week(true, this.day());
         },
         lastDay: '[tegnap] LT[-kor]',
         lastWeek: function () {
-            return week.call(this, false);
+            return week(false, this.day());
         },
         sameElse: 'L',
     },

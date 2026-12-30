@@ -1,8 +1,7 @@
 export default function map(arr, fn) {
-    var res = [],
-        i,
-        arrLen = arr.length;
-    for (i = 0; i < arrLen; ++i) {
+    var arrLen = arr.length;
+    const res = [];
+    for (let i = 0; i < arrLen; ++i) {
         res.push(fn(arr[i], i));
     }
     return res;

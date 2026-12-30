@@ -5,6 +5,31 @@
 
 import moment from '../moment';
 
+function meridiem(hours, minutes, isLower) {
+    if (hours < 11) {
+        return 'pagi';
+    } else if (hours < 15) {
+        return 'tengahari';
+    } else if (hours < 19) {
+        return 'petang';
+    } else {
+        return 'malam';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'pagi') {
+        return hour;
+    } else if (meridiem === 'tengahari') {
+        return hour >= 11 ? hour : hour + 12;
+    } else if (meridiem === 'petang' || meridiem === 'malam') {
+        return hour + 12;
+    }
+}
+
 export default moment.defineLocale('ms-my', {
     months: 'Januari_Februari_Mac_April_Mei_Jun_Julai_Ogos_September_Oktober_November_Disember'.split(
         '_'
@@ -22,29 +47,8 @@ export default moment.defineLocale('ms-my', {
         LLLL: 'dddd, D MMMM YYYY [pukul] HH.mm',
     },
     meridiemParse: /pagi|tengahari|petang|malam/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'pagi') {
-            return hour;
-        } else if (meridiem === 'tengahari') {
-            return hour >= 11 ? hour : hour + 12;
-        } else if (meridiem === 'petang' || meridiem === 'malam') {
-            return hour + 12;
-        }
-    },
-    meridiem: function (hours, minutes, isLower) {
-        if (hours < 11) {
-            return 'pagi';
-        } else if (hours < 15) {
-            return 'tengahari';
-        } else if (hours < 19) {
-            return 'petang';
-        } else {
-            return 'malam';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[Hari ini pukul] LT',
         nextDay: '[Esok pukul] LT',

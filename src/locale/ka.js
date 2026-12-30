@@ -4,6 +4,37 @@
 
 import moment from '../moment';
 
+function ordinal(number) {
+    if (number === 0) {
+        return number;
+    }
+    if (number === 1) {
+        return number + '-ლი';
+    }
+    if (
+        number < 20 ||
+        (number <= 100 && number % 20 === 0) ||
+        number % 100 === 0
+    ) {
+        return 'მე-' + number;
+    }
+    return number + '-ე';
+}
+
+function past(s) {
+    if (/(წამი|წუთი|საათი|დღე|თვე)/.test(s)) {
+        return s.replace(/[იე]$/, 'ის წინ');
+    }
+    if (/წელი/.test(s)) {
+        return s.replace(/წელი$/, 'წლის წინ');
+    }
+    return s;
+}
+
+function futureEnding(matched, stem, ending) {
+    return ending === 'ი' ? stem + 'ში' : stem + ending + 'ში';
+}
+
 export default moment.defineLocale('ka', {
     months: 'იანვარი_თებერვალი_მარტი_აპრილი_მაისი_ივნისი_ივლისი_აგვისტო_სექტემბერი_ოქტომბერი_ნოემბერი_დეკემბერი'.split(
         '_'
@@ -39,22 +70,9 @@ export default moment.defineLocale('ka', {
     },
     relativeTime: {
         future: function (s) {
-            return s.replace(
-                /(წამ|წუთ|საათ|წელ|დღ|თვ)(ი|ე)/,
-                function ($0, $1, $2) {
-                    return $2 === 'ი' ? $1 + 'ში' : $1 + $2 + 'ში';
-                }
-            );
+            return s.replace(/(წამ|წუთ|საათ|წელ|დღ|თვ)(ი|ე)/, futureEnding);
         },
-        past: function (s) {
-            if (/(წამი|წუთი|საათი|დღე|თვე)/.test(s)) {
-                return s.replace(/(ი|ე)$/, 'ის წინ');
-            }
-            if (/წელი/.test(s)) {
-                return s.replace(/წელი$/, 'წლის წინ');
-            }
-            return s;
-        },
+        past: past,
         s: 'რამდენიმე წამი',
         ss: '%d წამი',
         m: 'წუთი',
@@ -69,22 +87,7 @@ export default moment.defineLocale('ka', {
         yy: '%d წელი',
     },
     dayOfMonthOrdinalParse: /0|1-ლი|მე-\d{1,2}|\d{1,2}-ე/,
-    ordinal: function (number) {
-        if (number === 0) {
-            return number;
-        }
-        if (number === 1) {
-            return number + '-ლი';
-        }
-        if (
-            number < 20 ||
-            (number <= 100 && number % 20 === 0) ||
-            number % 100 === 0
-        ) {
-            return 'მე-' + number;
-        }
-        return number + '-ე';
-    },
+    ordinal: ordinal,
     week: {
         dow: 1,
         doy: 7,

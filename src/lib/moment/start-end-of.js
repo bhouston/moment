@@ -11,6 +11,10 @@ function mod(dividend, divisor) {
     return ((dividend % divisor) + divisor) % divisor;
 }
 
+function firstMonthOfQuarter(month) {
+    return month - (month % 3);
+}
+
 function localStartOfDate(y, m, d) {
     // the date constructor remaps years 0-99 to 1900-1999
     if (y < 100 && y >= 0) {
@@ -47,7 +51,7 @@ export function startOf(units) {
         case 'quarter':
             time = startOfDate(
                 this.year(),
-                this.month() - (this.month() % 3),
+                firstMonthOfQuarter(this.month()),
                 1
             );
             break;
@@ -111,7 +115,7 @@ export function endOf(units) {
             time =
                 startOfDate(
                     this.year(),
-                    this.month() - (this.month() % 3) + 3,
+                    firstMonthOfQuarter(this.month()) + 3,
                     1
                 ) - 1;
             break;

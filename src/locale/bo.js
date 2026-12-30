@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '༡',
         2: '༢',
         3: '༣',
@@ -28,6 +28,43 @@ var symbolMap = {
         '༩': '9',
         '༠': '0',
     };
+
+function meridiem(hour, minute, isLower) {
+    if (hour < 4) {
+        return 'མཚན་མོ';
+    } else if (hour < 10) {
+        return 'ཞོགས་ཀས';
+    } else if (hour < 17) {
+        return 'ཉིན་གུང';
+    } else if (hour < 20) {
+        return 'དགོང་དག';
+    } else {
+        return 'མཚན་མོ';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (
+        (meridiem === 'མཚན་མོ' && hour >= 4) ||
+        (meridiem === 'ཉིན་གུང' && hour < 5) ||
+        meridiem === 'དགོང་དག'
+    ) {
+        return hour + 12;
+    } else {
+        return hour;
+    }
+}
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
+}
 
 export default moment.defineLocale('bo', {
     months: 'ཟླ་བ་དང་པོ_ཟླ་བ་གཉིས་པ_ཟླ་བ་གསུམ་པ_ཟླ་བ་བཞི་པ_ཟླ་བ་ལྔ་པ_ཟླ་བ་དྲུག་པ_ཟླ་བ་བདུན་པ_ཟླ་བ་བརྒྱད་པ_ཟླ་བ་དགུ་པ_ཟླ་བ་བཅུ་པ_ཟླ་བ་བཅུ་གཅིག་པ_ཟླ་བ་བཅུ་གཉིས་པ'.split(
@@ -80,43 +117,14 @@ export default moment.defineLocale('bo', {
         yy: '%d ལོ',
     },
     preparse: function (string) {
-        return string.replace(/[༡༢༣༤༥༦༧༨༩༠]/g, function (match) {
-            return numberMap[match];
-        });
+        return string.replace(/[༡༢༣༤༥༦༧༨༩༠]/g, toAsciiDigit);
     },
     postformat: function (string) {
-        return string.replace(/\d/g, function (match) {
-            return symbolMap[match];
-        });
+        return string.replace(/\d/g, toLocalDigit);
     },
     meridiemParse: /མཚན་མོ|ཞོགས་ཀས|ཉིན་གུང|དགོང་དག|མཚན་མོ/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (
-            (meridiem === 'མཚན་མོ' && hour >= 4) ||
-            (meridiem === 'ཉིན་གུང' && hour < 5) ||
-            meridiem === 'དགོང་དག'
-        ) {
-            return hour + 12;
-        } else {
-            return hour;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 4) {
-            return 'མཚན་མོ';
-        } else if (hour < 10) {
-            return 'ཞོགས་ཀས';
-        } else if (hour < 17) {
-            return 'ཉིན་གུང';
-        } else if (hour < 20) {
-            return 'དགོང་དག';
-        } else {
-            return 'མཚན་མོ';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     week: {
         dow: 0, // Sunday is the first day of the week.
         doy: 6, // The week that contains Jan 6th is the first week of the year.

@@ -4,6 +4,40 @@
 
 import moment from '../moment';
 
+function ordinal(number) {
+    var lastDigit = number % 10,
+        last2Digits = number % 100;
+    if (number === 0) {
+        return number + '-ев';
+    } else if (last2Digits === 0) {
+        return number + '-ен';
+    } else if (last2Digits > 10 && last2Digits < 20) {
+        return number + '-ти';
+    } else if (lastDigit === 1) {
+        return number + '-ви';
+    } else if (lastDigit === 2) {
+        return number + '-ри';
+    } else if (lastDigit === 7 || lastDigit === 8) {
+        return number + '-ми';
+    } else {
+        return number + '-ти';
+    }
+}
+
+function lastWeekFormat(day) {
+    switch (day) {
+        case 0:
+        case 3:
+        case 6:
+            return '[Миналата] dddd [в] LT';
+        case 1:
+        case 2:
+        case 4:
+        case 5:
+            return '[Миналия] dddd [в] LT';
+    }
+}
+
 export default moment.defineLocale('bg', {
     months: 'януари_февруари_март_април_май_юни_юли_август_септември_октомври_ноември_декември'.split(
         '_'
@@ -28,17 +62,7 @@ export default moment.defineLocale('bg', {
         nextWeek: 'dddd [в] LT',
         lastDay: '[Вчера в] LT',
         lastWeek: function () {
-            switch (this.day()) {
-                case 0:
-                case 3:
-                case 6:
-                    return '[Миналата] dddd [в] LT';
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                    return '[Миналия] dddd [в] LT';
-            }
+            return lastWeekFormat(this.day());
         },
         sameElse: 'L',
     },
@@ -61,25 +85,7 @@ export default moment.defineLocale('bg', {
         yy: '%d години',
     },
     dayOfMonthOrdinalParse: /\d{1,2}-(ев|ен|ти|ви|ри|ми)/,
-    ordinal: function (number) {
-        var lastDigit = number % 10,
-            last2Digits = number % 100;
-        if (number === 0) {
-            return number + '-ев';
-        } else if (last2Digits === 0) {
-            return number + '-ен';
-        } else if (last2Digits > 10 && last2Digits < 20) {
-            return number + '-ти';
-        } else if (lastDigit === 1) {
-            return number + '-ви';
-        } else if (lastDigit === 2) {
-            return number + '-ри';
-        } else if (lastDigit === 7 || lastDigit === 8) {
-            return number + '-ми';
-        } else {
-            return number + '-ти';
-        }
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 7, // The week that contains Jan 7th is the first week of the year.

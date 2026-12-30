@@ -5,6 +5,31 @@
 
 import moment from '../moment';
 
+function meridiem(hours, minutes, isLower) {
+    if (hours < 11) {
+        return 'enjing';
+    } else if (hours < 15) {
+        return 'siyang';
+    } else if (hours < 19) {
+        return 'sonten';
+    } else {
+        return 'ndalu';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'enjing') {
+        return hour;
+    } else if (meridiem === 'siyang') {
+        return hour >= 11 ? hour : hour + 12;
+    } else if (meridiem === 'sonten' || meridiem === 'ndalu') {
+        return hour + 12;
+    }
+}
+
 export default moment.defineLocale('jv', {
     months: 'Januari_Februari_Maret_April_Mei_Juni_Juli_Agustus_September_Oktober_Nopember_Desember'.split(
         '_'
@@ -22,29 +47,8 @@ export default moment.defineLocale('jv', {
         LLLL: 'dddd, D MMMM YYYY [pukul] HH.mm',
     },
     meridiemParse: /enjing|siyang|sonten|ndalu/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'enjing') {
-            return hour;
-        } else if (meridiem === 'siyang') {
-            return hour >= 11 ? hour : hour + 12;
-        } else if (meridiem === 'sonten' || meridiem === 'ndalu') {
-            return hour + 12;
-        }
-    },
-    meridiem: function (hours, minutes, isLower) {
-        if (hours < 11) {
-            return 'enjing';
-        } else if (hours < 15) {
-            return 'siyang';
-        } else if (hours < 19) {
-            return 'sonten';
-        } else {
-            return 'ndalu';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[Dinten puniko pukul] LT',
         nextDay: '[Mbenjang pukul] LT',

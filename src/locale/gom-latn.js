@@ -4,22 +4,84 @@
 
 import moment from '../moment';
 
-function processRelativeTime(number, withoutSuffix, key, isFuture) {
-    var format = {
-        s: ['thoddea sekondamni', 'thodde sekond'],
-        ss: [number + ' sekondamni', number + ' sekond'],
-        m: ['eka mintan', 'ek minut'],
-        mm: [number + ' mintamni', number + ' mintam'],
-        h: ['eka voran', 'ek vor'],
-        hh: [number + ' voramni', number + ' voram'],
-        d: ['eka disan', 'ek dis'],
-        dd: [number + ' disamni', number + ' dis'],
-        M: ['eka mhoinean', 'ek mhoino'],
-        MM: [number + ' mhoineamni', number + ' mhoine'],
-        y: ['eka vorsan', 'ek voros'],
-        yy: [number + ' vorsamni', number + ' vorsam'],
+const relativeForms = {
+        s: 'thoddea sekondamni',
+        ss: '%d sekondamni',
+        m: 'eka mintan',
+        mm: '%d mintamni',
+        h: 'eka voran',
+        hh: '%d voramni',
+        d: 'eka disan',
+        dd: '%d disamni',
+        M: 'eka mhoinean',
+        MM: '%d mhoineamni',
+        y: 'eka vorsan',
+        yy: '%d vorsamni',
+    },
+    caseForms = {
+        s: 'thodde sekond',
+        ss: '%d sekond',
+        m: 'ek minut',
+        mm: '%d mintam',
+        h: 'ek vor',
+        hh: '%d voram',
+        d: 'ek dis',
+        dd: '%d dis',
+        M: 'ek mhoino',
+        MM: '%d mhoine',
+        y: 'ek voros',
+        yy: '%d vorsam',
     };
-    return isFuture ? format[key][0] : format[key][1];
+
+function processRelativeTime(number, withoutSuffix, key, isFuture) {
+    var format = isFuture ? relativeForms[key] : caseForms[key];
+
+    return format.replace('%d', String(number));
+}
+
+function meridiem(hour, minute, isLower) {
+    if (hour < 4) {
+        return 'rati';
+    } else if (hour < 12) {
+        return 'sokallim';
+    } else if (hour < 16) {
+        return 'donparam';
+    } else if (hour < 20) {
+        return 'sanje';
+    } else {
+        return 'rati';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'rati') {
+        return hour < 4 ? hour : hour + 12;
+    } else if (meridiem === 'sokallim') {
+        return hour;
+    } else if (meridiem === 'donparam') {
+        return hour > 12 ? hour : hour + 12;
+    } else if (meridiem === 'sanje') {
+        return hour + 12;
+    }
+}
+
+function ordinal(number, period) {
+    switch (period) {
+        // the ordinal 'er' only applies to day of the month
+        case 'D':
+            return number + 'er';
+        default:
+        case 'M':
+        case 'Q':
+        case 'DDD':
+        case 'd':
+        case 'w':
+        case 'W':
+            return number;
+    }
 }
 
 export default moment.defineLocale('gom-latn', {
@@ -74,51 +136,12 @@ export default moment.defineLocale('gom-latn', {
         yy: processRelativeTime,
     },
     dayOfMonthOrdinalParse: /\d{1,2}(er)/,
-    ordinal: function (number, period) {
-        switch (period) {
-            // the ordinal 'er' only applies to day of the month
-            case 'D':
-                return number + 'er';
-            default:
-            case 'M':
-            case 'Q':
-            case 'DDD':
-            case 'd':
-            case 'w':
-            case 'W':
-                return number;
-        }
-    },
+    ordinal: ordinal,
     week: {
         dow: 0, // Sunday is the first day of the week
         doy: 3, // The week that contains Jan 4th is the first week of the year (7 + 0 - 4)
     },
     meridiemParse: /rati|sokallim|donparam|sanje/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'rati') {
-            return hour < 4 ? hour : hour + 12;
-        } else if (meridiem === 'sokallim') {
-            return hour;
-        } else if (meridiem === 'donparam') {
-            return hour > 12 ? hour : hour + 12;
-        } else if (meridiem === 'sanje') {
-            return hour + 12;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 4) {
-            return 'rati';
-        } else if (hour < 12) {
-            return 'sokallim';
-        } else if (hour < 16) {
-            return 'donparam';
-        } else if (hour < 20) {
-            return 'sanje';
-        } else {
-            return 'rati';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
 });

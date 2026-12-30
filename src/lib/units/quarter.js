@@ -17,8 +17,16 @@ addParseToken('Q', function (input, array) {
 
 // MOMENTS
 
+function quarterOfMonth(month) {
+    return Math.ceil((month + 1) / 3);
+}
+
+function monthInQuarter(month, quarter) {
+    return (quarter - 1) * 3 + (month % 3);
+}
+
 export function getSetQuarter(input) {
     return input == null
-        ? Math.ceil((this.month() + 1) / 3)
-        : this.month((input - 1) * 3 + (this.month() % 3));
+        ? quarterOfMonth(this.month())
+        : this.month(monthInQuarter(this.month(), input));
 }

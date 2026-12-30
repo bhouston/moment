@@ -4,6 +4,34 @@
 
 import moment from '../moment';
 
+function meridiem(hours, minutes, isLower) {
+    if (hours < 11) {
+        return 'ekuseni';
+    } else if (hours < 15) {
+        return 'emini';
+    } else if (hours < 19) {
+        return 'entsambama';
+    } else {
+        return 'ebusuku';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'ekuseni') {
+        return hour;
+    } else if (meridiem === 'emini') {
+        return hour >= 11 ? hour : hour + 12;
+    } else if (meridiem === 'entsambama' || meridiem === 'ebusuku') {
+        if (hour === 0) {
+            return 0;
+        }
+        return hour + 12;
+    }
+}
+
 export default moment.defineLocale('ss', {
     months: "Bhimbidvwane_Indlovana_Indlov'lenkhulu_Mabasa_Inkhwekhweti_Inhlaba_Kholwane_Ingci_Inyoni_Imphala_Lweti_Ingongoni".split(
         '_'
@@ -49,32 +77,8 @@ export default moment.defineLocale('ss', {
         yy: '%d iminyaka',
     },
     meridiemParse: /ekuseni|emini|entsambama|ebusuku/,
-    meridiem: function (hours, minutes, isLower) {
-        if (hours < 11) {
-            return 'ekuseni';
-        } else if (hours < 15) {
-            return 'emini';
-        } else if (hours < 19) {
-            return 'entsambama';
-        } else {
-            return 'ebusuku';
-        }
-    },
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'ekuseni') {
-            return hour;
-        } else if (meridiem === 'emini') {
-            return hour >= 11 ? hour : hour + 12;
-        } else if (meridiem === 'entsambama' || meridiem === 'ebusuku') {
-            if (hour === 0) {
-                return 0;
-            }
-            return hour + 12;
-        }
-    },
+    meridiem: meridiem,
+    meridiemHour: meridiemHour,
     dayOfMonthOrdinalParse: /\d{1,2}/,
     ordinal: '%d',
     week: {

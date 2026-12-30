@@ -5,6 +5,22 @@
 
 import moment from '../moment';
 
+function meridiem(hours, minutes, isLower) {
+    if (hours < 12) {
+        return isLower ? 'sa' : 'SA';
+    } else {
+        return isLower ? 'ch' : 'CH';
+    }
+}
+
+function isPM(input) {
+    return /^ch$/i.test(input);
+}
+
+function ordinal(number) {
+    return number;
+}
+
 export default moment.defineLocale('vi', {
     months: 'tháng 1_tháng 2_tháng 3_tháng 4_tháng 5_tháng 6_tháng 7_tháng 8_tháng 9_tháng 10_tháng 11_tháng 12'.split(
         '_'
@@ -21,16 +37,8 @@ export default moment.defineLocale('vi', {
     weekdaysMin: 'CN_T2_T3_T4_T5_T6_T7'.split('_'),
     weekdaysParseExact: true,
     meridiemParse: /sa|ch/i,
-    isPM: function (input) {
-        return /^ch$/i.test(input);
-    },
-    meridiem: function (hours, minutes, isLower) {
-        if (hours < 12) {
-            return isLower ? 'sa' : 'SA';
-        } else {
-            return isLower ? 'ch' : 'CH';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     longDateFormat: {
         LT: 'HH:mm',
         LTS: 'HH:mm:ss',
@@ -70,9 +78,7 @@ export default moment.defineLocale('vi', {
         yy: '%d năm',
     },
     dayOfMonthOrdinalParse: /\d{1,2}/,
-    ordinal: function (number) {
-        return number;
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

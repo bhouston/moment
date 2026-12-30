@@ -11,24 +11,43 @@
 
 import moment from '../moment';
 
-function processRelativeTime(num, withoutSuffix, key, isFuture) {
-    var format = {
-        s: ['çend sanîye', 'çend sanîyeyan'],
-        ss: [num + ' sanîye', num + ' sanîyeyan'],
-        m: ['deqîqeyek', 'deqîqeyekê'],
-        mm: [num + ' deqîqe', num + ' deqîqeyan'],
-        h: ['saetek', 'saetekê'],
-        hh: [num + ' saet', num + ' saetan'],
-        d: ['rojek', 'rojekê'],
-        dd: [num + ' roj', num + ' rojan'],
-        w: ['hefteyek', 'hefteyekê'],
-        ww: [num + ' hefte', num + ' hefteyan'],
-        M: ['mehek', 'mehekê'],
-        MM: [num + ' meh', num + ' mehan'],
-        y: ['salek', 'salekê'],
-        yy: [num + ' sal', num + ' salan'],
+const relativeForms = {
+        s: 'çend sanîye',
+        ss: '%d sanîye',
+        m: 'deqîqeyek',
+        mm: '%d deqîqe',
+        h: 'saetek',
+        hh: '%d saet',
+        d: 'rojek',
+        dd: '%d roj',
+        w: 'hefteyek',
+        ww: '%d hefte',
+        M: 'mehek',
+        MM: '%d meh',
+        y: 'salek',
+        yy: '%d sal',
+    },
+    caseForms = {
+        s: 'çend sanîyeyan',
+        ss: '%d sanîyeyan',
+        m: 'deqîqeyekê',
+        mm: '%d deqîqeyan',
+        h: 'saetekê',
+        hh: '%d saetan',
+        d: 'rojekê',
+        dd: '%d rojan',
+        w: 'hefteyekê',
+        ww: '%d hefteyan',
+        M: 'mehekê',
+        MM: '%d mehan',
+        y: 'salekê',
+        yy: '%d salan',
     };
-    return withoutSuffix ? format[key][0] : format[key][1];
+
+function processRelativeTime(num, withoutSuffix, key, isFuture) {
+    var format = withoutSuffix ? relativeForms[key] : caseForms[key];
+
+    return format.replace('%d', String(num));
 }
 // function obliqueNumSuffix(num) {
 //     if(num.includes(':'))
@@ -39,15 +58,30 @@ function processRelativeTime(num, withoutSuffix, key, isFuture) {
 //                         : (num > 10 && num % 10 == 0 ? 'î' : 'an');
 // }
 function ezafeNumSuffix(num) {
-    num = '' + num;
-    var l = num.substring(num.length - 1),
-        ll = num.length > 1 ? num.substring(num.length - 2) : '';
+    var text = '' + num,
+        l = text.substring(text.length - 1),
+        ll = text.length > 1 ? text.substring(text.length - 2) : '';
     if (
-        !(ll == 12 || ll == 13) &&
-        (l == '2' || l == '3' || ll == '50' || l == '70' || l == '80')
+        !(ll === '12' || ll === '13') &&
+        (l === '2' || l === '3' || ll === '50' || l === '70' || l === '80')
     )
         return 'yê';
     return 'ê';
+}
+
+function meridiem(hours, minutes, isLower) {
+    if (hours < 12) {
+        return isLower ? 'bn' : 'BN';
+    } else {
+        return isLower ? 'pn' : 'PN';
+    }
+}
+
+function ordinal(num, period) {
+    var p = period.toLowerCase();
+    if (p.includes('w') || p.includes('m')) return num + '.';
+
+    return num + ezafeNumSuffix(num);
 }
 
 export default moment.defineLocale('ku-kmr', {
@@ -62,13 +96,7 @@ export default moment.defineLocale('ku-kmr', {
     weekdays: 'Yekşem_Duşem_Sêşem_Çarşem_Pêncşem_În_Şemî'.split('_'),
     weekdaysShort: 'Yek_Du_Sê_Çar_Pên_În_Şem'.split('_'),
     weekdaysMin: 'Ye_Du_Sê_Ça_Pê_În_Şe'.split('_'),
-    meridiem: function (hours, minutes, isLower) {
-        if (hours < 12) {
-            return isLower ? 'bn' : 'BN';
-        } else {
-            return isLower ? 'pn' : 'PN';
-        }
-    },
+    meridiem: meridiem,
     meridiemParse: /bn|BN|pn|PN/,
     longDateFormat: {
         LT: 'HH:mm',
@@ -108,12 +136,7 @@ export default moment.defineLocale('ku-kmr', {
         yy: processRelativeTime,
     },
     dayOfMonthOrdinalParse: /\d{1,2}(?:yê|ê|\.)/,
-    ordinal: function (num, period) {
-        var p = period.toLowerCase();
-        if (p.includes('w') || p.includes('m')) return num + '.';
-
-        return num + ezafeNumSuffix(num);
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

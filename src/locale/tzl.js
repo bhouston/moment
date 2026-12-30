@@ -7,6 +7,18 @@ import moment from '../moment';
 
 // After the year there should be a slash and the amount of years since December 26, 1979 in Roman numerals.
 // This is currently too difficult (maybe even impossible) to add.
+function meridiem(hours, minutes, isLower) {
+    if (hours > 11) {
+        return isLower ? "d'o" : "D'O";
+    } else {
+        return isLower ? "d'a" : "D'A";
+    }
+}
+
+function isPM(input) {
+    return "d'o" === input.toLowerCase();
+}
+
 export default moment.defineLocale('tzl', {
     months: 'Januar_Fevraglh_Març_Avrïu_Mai_Gün_Julia_Guscht_Setemvar_Listopäts_Noemvar_Zecemvar'.split(
         '_'
@@ -24,16 +36,8 @@ export default moment.defineLocale('tzl', {
         LLLL: 'dddd, [li] D. MMMM [dallas] YYYY HH.mm',
     },
     meridiemParse: /d\'o|d\'a/i,
-    isPM: function (input) {
-        return "d'o" === input.toLowerCase();
-    },
-    meridiem: function (hours, minutes, isLower) {
-        if (hours > 11) {
-            return isLower ? "d'o" : "D'O";
-        } else {
-            return isLower ? "d'a" : "D'A";
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[oxhi à] LT',
         nextDay: '[demà à] LT',
@@ -66,24 +70,38 @@ export default moment.defineLocale('tzl', {
     },
 });
 
-function processRelativeTime(number, withoutSuffix, key, isFuture) {
-    var format = {
-        s: ['viensas secunds', "'iensas secunds"],
-        ss: [number + ' secunds', '' + number + ' secunds'],
-        m: ["'n míut", "'iens míut"],
-        mm: [number + ' míuts', '' + number + ' míuts'],
-        h: ["'n þora", "'iensa þora"],
-        hh: [number + ' þoras', '' + number + ' þoras'],
-        d: ["'n ziua", "'iensa ziua"],
-        dd: [number + ' ziuas', '' + number + ' ziuas'],
-        M: ["'n mes", "'iens mes"],
-        MM: [number + ' mesen', '' + number + ' mesen'],
-        y: ["'n ar", "'iens ar"],
-        yy: [number + ' ars', '' + number + ' ars'],
+const relativeForms = {
+        s: 'viensas secunds',
+        ss: '%d secunds',
+        m: "'n míut",
+        mm: '%d míuts',
+        h: "'n þora",
+        hh: '%d þoras',
+        d: "'n ziua",
+        dd: '%d ziuas',
+        M: "'n mes",
+        MM: '%d mesen',
+        y: "'n ar",
+        yy: '%d ars',
+    },
+    caseForms = {
+        s: "'iensas secunds",
+        ss: '%d secunds',
+        m: "'iens míut",
+        mm: '%d míuts',
+        h: "'iensa þora",
+        hh: '%d þoras',
+        d: "'iensa ziua",
+        dd: '%d ziuas',
+        M: "'iens mes",
+        MM: '%d mesen',
+        y: "'iens ar",
+        yy: '%d ars',
     };
-    return isFuture
-        ? format[key][0]
-        : withoutSuffix
-          ? format[key][0]
-          : format[key][1];
+
+function processRelativeTime(number, withoutSuffix, key, isFuture) {
+    var format =
+        isFuture || withoutSuffix ? relativeForms[key] : caseForms[key];
+
+    return format.replace('%d', String(number));
 }

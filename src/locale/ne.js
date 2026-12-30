@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '१',
         2: '२',
         3: '३',
@@ -28,6 +28,43 @@ var symbolMap = {
         '९': '9',
         '०': '0',
     };
+
+function meridiem(hour, minute, isLower) {
+    if (hour < 3) {
+        return 'राति';
+    } else if (hour < 12) {
+        return 'बिहान';
+    } else if (hour < 16) {
+        return 'दिउँसो';
+    } else if (hour < 20) {
+        return 'साँझ';
+    } else {
+        return 'राति';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'राति') {
+        return hour < 4 ? hour : hour + 12;
+    } else if (meridiem === 'बिहान') {
+        return hour;
+    } else if (meridiem === 'दिउँसो') {
+        return hour >= 10 ? hour : hour + 12;
+    } else if (meridiem === 'साँझ') {
+        return hour + 12;
+    }
+}
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
+}
 
 export default moment.defineLocale('ne', {
     months: 'जनवरी_फेब्रुवरी_मार्च_अप्रिल_मई_जुन_जुलाई_अगष्ट_सेप्टेम्बर_अक्टोबर_नोभेम्बर_डिसेम्बर'.split(
@@ -53,43 +90,14 @@ export default moment.defineLocale('ne', {
         LLLL: 'dddd, D MMMM YYYY, Aको h:mm बजे',
     },
     preparse: function (string) {
-        return string.replace(/[१२३४५६७८९०]/g, function (match) {
-            return numberMap[match];
-        });
+        return string.replace(/[१२३४५६७८९०]/g, toAsciiDigit);
     },
     postformat: function (string) {
-        return string.replace(/\d/g, function (match) {
-            return symbolMap[match];
-        });
+        return string.replace(/\d/g, toLocalDigit);
     },
     meridiemParse: /राति|बिहान|दिउँसो|साँझ/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'राति') {
-            return hour < 4 ? hour : hour + 12;
-        } else if (meridiem === 'बिहान') {
-            return hour;
-        } else if (meridiem === 'दिउँसो') {
-            return hour >= 10 ? hour : hour + 12;
-        } else if (meridiem === 'साँझ') {
-            return hour + 12;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 3) {
-            return 'राति';
-        } else if (hour < 12) {
-            return 'बिहान';
-        } else if (hour < 16) {
-            return 'दिउँसो';
-        } else if (hour < 20) {
-            return 'साँझ';
-        } else {
-            return 'राति';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[आज] LT',
         nextDay: '[भोलि] LT',

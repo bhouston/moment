@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '1',
         2: '2',
         3: '3',
@@ -15,19 +15,6 @@ var symbolMap = {
         8: '8',
         9: '9',
         0: '0',
-    },
-    pluralForm = function (n) {
-        return n === 0
-            ? 0
-            : n === 1
-              ? 1
-              : n === 2
-                ? 2
-                : n % 100 >= 3 && n % 100 <= 10
-                  ? 3
-                  : n % 100 >= 11
-                    ? 4
-                    : 5;
     },
     plurals = {
         s: [
@@ -104,6 +91,40 @@ var symbolMap = {
         'ديسمبر',
     ];
 
+function meridiem(hour, minute, isLower) {
+    if (hour < 12) {
+        return 'ص';
+    } else {
+        return 'م';
+    }
+}
+
+function isPM(input) {
+    return 'م' === input;
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
+}
+
+function preparse(string) {
+    return string.replace(/،/g, ',');
+}
+
+function pluralForm(n) {
+    return n === 0
+        ? 0
+        : n === 1
+          ? 1
+          : n === 2
+            ? 2
+            : n % 100 >= 3 && n % 100 <= 10
+              ? 3
+              : n % 100 >= 11
+                ? 4
+                : 5;
+}
+
 export default moment.defineLocale('ar-ly', {
     months: months,
     monthsShort: months,
@@ -120,16 +141,8 @@ export default moment.defineLocale('ar-ly', {
         LLLL: 'dddd D MMMM YYYY HH:mm',
     },
     meridiemParse: /ص|م/,
-    isPM: function (input) {
-        return 'م' === input;
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 12) {
-            return 'ص';
-        } else {
-            return 'م';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[اليوم عند الساعة] LT',
         nextDay: '[غدًا عند الساعة] LT',
@@ -154,15 +167,9 @@ export default moment.defineLocale('ar-ly', {
         y: pluralize('y'),
         yy: pluralize('y'),
     },
-    preparse: function (string) {
-        return string.replace(/،/g, ',');
-    },
+    preparse: preparse,
     postformat: function (string) {
-        return string
-            .replace(/\d/g, function (match) {
-                return symbolMap[match];
-            })
-            .replace(/,/g, '،');
+        return string.replace(/\d/g, toLocalDigit).replace(/,/g, '،');
     },
     week: {
         dow: 6, // Saturday is the first day of the week.

@@ -5,8 +5,7 @@ import { hooks } from '../utils/hooks';
 import { isMomentInput } from '../utils/is-moment-input';
 import isCalendarSpec from '../utils/is-calendar-spec';
 
-export function getCalendarFormat(myMoment, now) {
-    var diff = myMoment.diff(now, 'days', true);
+function calendarFormatOfDays(diff) {
     return diff < -6
         ? 'sameElse'
         : diff < -1
@@ -20,6 +19,10 @@ export function getCalendarFormat(myMoment, now) {
                 : diff < 7
                   ? 'nextWeek'
                   : 'sameElse';
+}
+
+export function getCalendarFormat(myMoment, now) {
+    return calendarFormatOfDays(myMoment.diff(now, 'days', true));
 }
 
 export function calendar(time, formats) {

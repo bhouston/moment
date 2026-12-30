@@ -6,7 +6,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '၁',
         2: '၂',
         3: '၃',
@@ -30,6 +30,14 @@ var symbolMap = {
         '၉': '9',
         '၀': '0',
     };
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
+}
 
 export default moment.defineLocale('my', {
     months: 'ဇန်နဝါရီ_ဖေဖော်ဝါရီ_မတ်_ဧပြီ_မေ_ဇွန်_ဇူလိုင်_သြဂုတ်_စက်တင်ဘာ_အောက်တိုဘာ_နိုဝင်ဘာ_ဒီဇင်ဘာ'.split(
@@ -75,14 +83,10 @@ export default moment.defineLocale('my', {
         yy: '%d နှစ်',
     },
     preparse: function (string) {
-        return string.replace(/[၁၂၃၄၅၆၇၈၉၀]/g, function (match) {
-            return numberMap[match];
-        });
+        return string.replace(/[၁၂၃၄၅၆၇၈၉၀]/g, toAsciiDigit);
     },
     postformat: function (string) {
-        return string.replace(/\d/g, function (match) {
-            return symbolMap[match];
-        });
+        return string.replace(/\d/g, toLocalDigit);
     },
     week: {
         dow: 1, // Monday is the first day of the week.

@@ -7,28 +7,44 @@
 import moment from '../moment';
 
 function plural(word, num) {
-    var forms = word.split('_');
+    const forms = word.split('_');
     return num % 10 === 1 && num % 100 !== 11
         ? forms[0]
         : num % 10 >= 2 && num % 10 <= 4 && (num % 100 < 10 || num % 100 >= 20)
           ? forms[1]
           : forms[2];
 }
-function relativeTimeWithPlural(number, withoutSuffix, key) {
-    var format = {
-        ss: withoutSuffix ? 'секунда_секунди_секунд' : 'секунду_секунди_секунд',
-        mm: withoutSuffix ? 'хвилина_хвилини_хвилин' : 'хвилину_хвилини_хвилин',
-        hh: withoutSuffix ? 'година_години_годин' : 'годину_години_годин',
+const nominativeForms = {
+        ss: 'секунда_секунди_секунд',
+        mm: 'хвилина_хвилини_хвилин',
+        hh: 'година_години_годин',
+        dd: 'день_дні_днів',
+        MM: 'місяць_місяці_місяців',
+        yy: 'рік_роки_років',
+    },
+    accusativeForms = {
+        ss: 'секунду_секунди_секунд',
+        mm: 'хвилину_хвилини_хвилин',
+        hh: 'годину_години_годин',
         dd: 'день_дні_днів',
         MM: 'місяць_місяці_місяців',
         yy: 'рік_роки_років',
     };
+
+function relativeTimeWithPlural(number, withoutSuffix, key) {
     if (key === 'm') {
         return withoutSuffix ? 'хвилина' : 'хвилину';
     } else if (key === 'h') {
         return withoutSuffix ? 'година' : 'годину';
     } else {
-        return number + ' ' + plural(format[key], +number);
+        return (
+            String(number) +
+            ' ' +
+            plural(
+                withoutSuffix ? nominativeForms[key] : accusativeForms[key],
+                number
+            )
+        );
     }
 }
 function weekdaysCaseReplace(m, format) {
@@ -66,8 +82,43 @@ function weekdaysCaseReplace(m, format) {
 }
 function processHoursFunction(str) {
     return function () {
-        return str + 'о' + (this.hours() === 11 ? 'б' : '') + '] LT';
+        return str + preposition(this.hours()) + '] LT';
     };
+}
+
+function meridiem(hour, minute, isLower) {
+    if (hour < 4) {
+        return 'ночі';
+    } else if (hour < 12) {
+        return 'ранку';
+    } else if (hour < 17) {
+        return 'дня';
+    } else {
+        return 'вечора';
+    }
+}
+
+function isPM(input) {
+    return /^(дня|вечора)$/.test(input);
+}
+
+function ordinal(number, period) {
+    switch (period) {
+        case 'M':
+        case 'd':
+        case 'DDD':
+        case 'w':
+        case 'W':
+            return number + '-й';
+        case 'D':
+            return number + '-го';
+        default:
+            return number;
+    }
+}
+
+function preposition(hours) {
+    return 'о' + (hours === 11 ? 'б' : '');
 }
 
 export default moment.defineLocale('uk', {
@@ -132,35 +183,10 @@ export default moment.defineLocale('uk', {
     },
     // M. E.: those two are virtually unused but a user might want to implement them for his/her website for some reason
     meridiemParse: /ночі|ранку|дня|вечора/,
-    isPM: function (input) {
-        return /^(дня|вечора)$/.test(input);
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 4) {
-            return 'ночі';
-        } else if (hour < 12) {
-            return 'ранку';
-        } else if (hour < 17) {
-            return 'дня';
-        } else {
-            return 'вечора';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     dayOfMonthOrdinalParse: /\d{1,2}-(й|го)/,
-    ordinal: function (number, period) {
-        switch (period) {
-            case 'M':
-            case 'd':
-            case 'DDD':
-            case 'w':
-            case 'W':
-                return number + '-й';
-            case 'D':
-                return number + '-го';
-            default:
-                return number;
-        }
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

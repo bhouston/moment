@@ -4,6 +4,12 @@
 
 import moment from '../moment';
 
+function lastWeekFormat(day) {
+    return day === 0 || day === 6
+        ? '[Último] dddd [às] LT' // Saturday + Sunday
+        : '[Última] dddd [às] LT'; // Monday - Friday
+}
+
 export default moment.defineLocale('pt', {
     months: 'janeiro_fevereiro_março_abril_maio_junho_julho_agosto_setembro_outubro_novembro_dezembro'.split(
         '_'
@@ -30,9 +36,7 @@ export default moment.defineLocale('pt', {
         nextWeek: 'dddd [às] LT',
         lastDay: '[Ontem às] LT',
         lastWeek: function () {
-            return this.day() === 0 || this.day() === 6
-                ? '[Último] dddd [às] LT' // Saturday + Sunday
-                : '[Última] dddd [às] LT'; // Monday - Friday
+            return lastWeekFormat(this.day());
         },
         sameElse: 'L',
     },

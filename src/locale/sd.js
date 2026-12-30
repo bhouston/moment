@@ -20,6 +20,25 @@ var months = [
     ],
     days = ['آچر', 'سومر', 'اڱارو', 'اربع', 'خميس', 'جمع', 'ڇنڇر'];
 
+function meridiem(hour, minute, isLower) {
+    if (hour < 12) {
+        return 'صبح';
+    }
+    return 'شام';
+}
+
+function isPM(input) {
+    return 'شام' === input;
+}
+
+function postformat(string) {
+    return string.replace(/,/g, '،');
+}
+
+function preparse(string) {
+    return string.replace(/،/g, ',');
+}
+
 export default moment.defineLocale('sd', {
     months: months,
     monthsShort: months,
@@ -35,15 +54,8 @@ export default moment.defineLocale('sd', {
         LLLL: 'dddd، D MMMM YYYY HH:mm',
     },
     meridiemParse: /صبح|شام/,
-    isPM: function (input) {
-        return 'شام' === input;
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 12) {
-            return 'صبح';
-        }
-        return 'شام';
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[اڄ] LT',
         nextDay: '[سڀاڻي] LT',
@@ -68,12 +80,8 @@ export default moment.defineLocale('sd', {
         y: 'هڪ سال',
         yy: '%d سال',
     },
-    preparse: function (string) {
-        return string.replace(/،/g, ',');
-    },
-    postformat: function (string) {
-        return string.replace(/,/g, '،');
-    },
+    preparse: preparse,
+    postformat: postformat,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

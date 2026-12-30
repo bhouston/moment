@@ -5,6 +5,44 @@
 
 import moment from '../moment';
 
+function ordinal(number) {
+    const lookup = [
+        '',
+        'af',
+        'il',
+        'ydd',
+        'ydd',
+        'ed',
+        'ed',
+        'ed',
+        'fed',
+        'fed',
+        'fed', // 1af to 10fed
+        'eg',
+        'fed',
+        'eg',
+        'eg',
+        'fed',
+        'eg',
+        'eg',
+        'fed',
+        'eg',
+        'fed', // 11eg to 20fed
+    ];
+    var b = number,
+        output = '';
+    if (b > 20) {
+        if (b === 40 || b === 50 || b === 60 || b === 80 || b === 100) {
+            output = 'fed'; // not 30ain, 70ain or 90ain
+        } else {
+            output = 'ain';
+        }
+    } else if (b > 0) {
+        output = lookup[b];
+    }
+    return number + output;
+}
+
 export default moment.defineLocale('cy', {
     months: 'Ionawr_Chwefror_Mawrth_Ebrill_Mai_Mehefin_Gorffennaf_Awst_Medi_Hydref_Tachwedd_Rhagfyr'.split(
         '_'
@@ -54,43 +92,7 @@ export default moment.defineLocale('cy', {
     },
     dayOfMonthOrdinalParse: /\d{1,2}(fed|ain|af|il|ydd|ed|eg)/,
     // traditional ordinal numbers above 31 are not commonly used in colloquial Welsh
-    ordinal: function (number) {
-        var b = number,
-            output = '',
-            lookup = [
-                '',
-                'af',
-                'il',
-                'ydd',
-                'ydd',
-                'ed',
-                'ed',
-                'ed',
-                'fed',
-                'fed',
-                'fed', // 1af to 10fed
-                'eg',
-                'fed',
-                'eg',
-                'eg',
-                'fed',
-                'eg',
-                'eg',
-                'fed',
-                'eg',
-                'fed', // 11eg to 20fed
-            ];
-        if (b > 20) {
-            if (b === 40 || b === 50 || b === 60 || b === 80 || b === 100) {
-                output = 'fed'; // not 30ain, 70ain or 90ain
-            } else {
-                output = 'ain';
-            }
-        } else if (b > 0) {
-            output = lookup[b];
-        }
-        return number + output;
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

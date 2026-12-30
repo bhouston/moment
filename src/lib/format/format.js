@@ -40,8 +40,8 @@ export function addFormatToken(token, padded, ordinal, callback) {
 }
 
 function removeFormattingTokens(input) {
-    if (input.match(/\[[\s\S]/)) {
-        return input.replace(/^\[|\]$/g, '');
+    if (/\[[\s\S]/.test(input)) {
+        return input.replace(/^\[/, '').replace(/\]$/, '');
     }
     return input.replace(/\\/g, '');
 }

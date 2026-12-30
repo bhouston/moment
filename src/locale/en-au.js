@@ -4,6 +4,21 @@
 
 import moment from '../moment';
 
+function ordinal(number) {
+    var b = number % 10,
+        output =
+            Math.floor((number % 100) / 10) === 1
+                ? 'th'
+                : b === 1
+                  ? 'st'
+                  : b === 2
+                    ? 'nd'
+                    : b === 3
+                      ? 'rd'
+                      : 'th';
+    return number + output;
+}
+
 export default moment.defineLocale('en-au', {
     months: 'January_February_March_April_May_June_July_August_September_October_November_December'.split(
         '_'
@@ -47,20 +62,7 @@ export default moment.defineLocale('en-au', {
         yy: '%d years',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(st|nd|rd|th)/,
-    ordinal: function (number) {
-        var b = number % 10,
-            output =
-                ~~((number % 100) / 10) === 1
-                    ? 'th'
-                    : b === 1
-                      ? 'st'
-                      : b === 2
-                        ? 'nd'
-                        : b === 3
-                          ? 'rd'
-                          : 'th';
-        return number + output;
-    },
+    ordinal: ordinal,
     week: {
         dow: 0, // Sunday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

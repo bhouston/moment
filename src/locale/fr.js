@@ -25,6 +25,29 @@ var monthsStrictRegex =
         /^déc/i,
     ];
 
+function ordinal(number, period) {
+    switch (period) {
+        // TODO: Return 'e' when day of month > 1. Move this case inside
+        // block for masculine words below.
+        // See https://github.com/moment/moment/issues/3375
+        case 'D':
+            return number + (number === 1 ? 'er' : '');
+
+        // Words with masculine grammatical gender: mois, trimestre, jour
+        default:
+        case 'M':
+        case 'Q':
+        case 'DDD':
+        case 'd':
+            return number + (number === 1 ? 'er' : 'e');
+
+        // Words with feminine grammatical gender: semaine
+        case 'w':
+        case 'W':
+            return number + (number === 1 ? 're' : 'e');
+    }
+}
+
 export default moment.defineLocale('fr', {
     months: 'janvier_février_mars_avril_mai_juin_juillet_août_septembre_octobre_novembre_décembre'.split(
         '_'
@@ -79,28 +102,7 @@ export default moment.defineLocale('fr', {
         yy: '%d ans',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(er|)/,
-    ordinal: function (number, period) {
-        switch (period) {
-            // TODO: Return 'e' when day of month > 1. Move this case inside
-            // block for masculine words below.
-            // See https://github.com/moment/moment/issues/3375
-            case 'D':
-                return number + (number === 1 ? 'er' : '');
-
-            // Words with masculine grammatical gender: mois, trimestre, jour
-            default:
-            case 'M':
-            case 'Q':
-            case 'DDD':
-            case 'd':
-                return number + (number === 1 ? 'er' : 'e');
-
-            // Words with feminine grammatical gender: semaine
-            case 'w':
-            case 'W':
-                return number + (number === 1 ? 're' : 'e');
-        }
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

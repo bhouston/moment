@@ -4,7 +4,18 @@
 
 import moment from '../moment';
 
-var numbersNouns = 'pagh_wa’_cha’_wej_loS_vagh_jav_Soch_chorgh_Hut'.split('_');
+const numbersNouns = [
+    'pagh',
+    'wa’',
+    'cha’',
+    'wej',
+    'loS',
+    'vagh',
+    'jav',
+    'Soch',
+    'chorgh',
+    'Hut',
+];
 
 function translateFuture(output) {
     var time = output;

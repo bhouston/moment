@@ -101,9 +101,13 @@ function parseWeekday(input, locale) {
     return null;
 }
 
+function isoWeekdayOf(weekday) {
+    return weekday % 7 || 7;
+}
+
 function parseIsoWeekday(input, locale) {
     if (typeof input === 'string') {
-        return locale.weekdaysParse(input) % 7 || 7;
+        return isoWeekdayOf(locale.weekdaysParse(input));
     }
     return isNaN(input) ? null : input;
 }
@@ -336,12 +340,20 @@ export function getSetDayOfWeek(input) {
     }
 }
 
+function daysSinceWeekStart(day, dow) {
+    return (day + 7 - dow) % 7;
+}
+
 export function getSetLocaleDayOfWeek(input) {
     if (!this.isValid()) {
         return input != null ? this : NaN;
     }
-    var weekday = (this.day() + 7 - this.localeData()._week.dow) % 7;
+    var weekday = daysSinceWeekStart(this.day(), this.localeData()._week.dow);
     return input == null ? weekday : this.add(input - weekday, 'd');
+}
+
+function dayInIsoWeek(day, isoWeekday) {
+    return day % 7 ? isoWeekday : isoWeekday - 7;
 }
 
 export function getSetISODayOfWeek(input) {
@@ -355,7 +367,7 @@ export function getSetISODayOfWeek(input) {
 
     if (input != null) {
         var weekday = parseIsoWeekday(input, this.localeData());
-        return this.day(this.day() % 7 ? weekday : weekday - 7);
+        return this.day(dayInIsoWeek(this.day(), weekday));
     } else {
         return this.day() || 7;
     }
@@ -421,11 +433,11 @@ export function weekdaysMinRegex(isStrict) {
     }
 }
 
-function computeWeekdaysParse() {
-    function cmpLenRev(a, b) {
-        return b.length - a.length;
-    }
+function cmpLenRev(a, b) {
+    return b.length - a.length;
+}
 
+function computeWeekdaysParse() {
     var minPieces = [],
         shortPieces = [],
         longPieces = [],

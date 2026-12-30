@@ -4,6 +4,35 @@
 
 import moment from '../moment';
 
+function meridiem(hour, minute, isLower) {
+    if (hour < 12) {
+        return '午前';
+    } else {
+        return '午後';
+    }
+}
+
+function isPM(input) {
+    return input === '午後';
+}
+
+function ordinal(number, period) {
+    switch (period) {
+        case 'y':
+            return number === 1 ? '元年' : number + '年';
+        case 'd':
+        case 'D':
+        case 'DDD':
+            return number + '日';
+        default:
+            return number;
+    }
+}
+
+function eraYearOrdinalParse(input, match) {
+    return match[1] === '元' ? 1 : parseInt(match[1] || input, 10);
+}
+
 export default moment.defineLocale('ja', {
     eras: [
         {
@@ -63,9 +92,7 @@ export default moment.defineLocale('ja', {
         },
     ],
     eraYearOrdinalRegex: /(元|\d+)年/,
-    eraYearOrdinalParse: function (input, match) {
-        return match[1] === '元' ? 1 : parseInt(match[1] || input, 10);
-    },
+    eraYearOrdinalParse: eraYearOrdinalParse,
     months: '1月_2月_3月_4月_5月_6月_7月_8月_9月_10月_11月_12月'.split('_'),
     monthsShort: '1月_2月_3月_4月_5月_6月_7月_8月_9月_10月_11月_12月'.split(
         '_'
@@ -86,16 +113,8 @@ export default moment.defineLocale('ja', {
         llll: 'YYYY年M月D日(ddd) HH:mm',
     },
     meridiemParse: /午前|午後/i,
-    isPM: function (input) {
-        return input === '午後';
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour < 12) {
-            return '午前';
-        } else {
-            return '午後';
-        }
-    },
+    isPM: isPM,
+    meridiem: meridiem,
     calendar: {
         sameDay: '[今日] LT',
         nextDay: '[明日] LT',
@@ -117,18 +136,7 @@ export default moment.defineLocale('ja', {
         sameElse: 'L',
     },
     dayOfMonthOrdinalParse: /\d{1,2}日/,
-    ordinal: function (number, period) {
-        switch (period) {
-            case 'y':
-                return number === 1 ? '元年' : number + '年';
-            case 'd':
-            case 'D':
-            case 'DDD':
-                return number + '日';
-            default:
-                return number;
-        }
-    },
+    ordinal: ordinal,
     relativeTime: {
         future: '%s後',
         past: '%s前',

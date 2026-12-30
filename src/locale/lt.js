@@ -4,7 +4,7 @@
 
 import moment from '../moment';
 
-var units = {
+const units = {
     ss: 'sekundė_sekundžių_sekundes',
     m: 'minutė_minutės_minutę',
     mm: 'minutės_minučių_minutes',
@@ -26,16 +26,17 @@ function translateSeconds(number, withoutSuffix, key, isFuture) {
 }
 function translateSingular(number, withoutSuffix, key, isFuture) {
     return withoutSuffix
-        ? forms(key)[0]
+        ? form(key, 0)
         : isFuture
-          ? forms(key)[1]
-          : forms(key)[2];
+          ? form(key, 1)
+          : form(key, 2);
 }
 function special(number) {
     return number % 10 === 0 || (number > 10 && number < 20);
 }
-function forms(key) {
-    return units[key].split('_');
+function form(key, index) {
+    const cases = units[key].split('_');
+    return cases[index];
 }
 function translate(number, withoutSuffix, key, isFuture) {
     var result = number + ' ';
@@ -44,15 +45,19 @@ function translate(number, withoutSuffix, key, isFuture) {
             result + translateSingular(number, withoutSuffix, key[0], isFuture)
         );
     } else if (withoutSuffix) {
-        return result + (special(number) ? forms(key)[1] : forms(key)[0]);
+        return result + (special(number) ? form(key, 1) : form(key, 0));
     } else {
         if (isFuture) {
-            return result + forms(key)[1];
+            return result + form(key, 1);
         } else {
-            return result + (special(number) ? forms(key)[1] : forms(key)[2]);
+            return result + (special(number) ? form(key, 1) : form(key, 2));
         }
     }
 }
+function ordinal(number) {
+    return number + '-oji';
+}
+
 export default moment.defineLocale('lt', {
     months: {
         format: 'sausio_vasario_kovo_balandžio_gegužės_birželio_liepos_rugpjūčio_rugsėjo_spalio_lapkričio_gruodžio'.split(
@@ -115,9 +120,7 @@ export default moment.defineLocale('lt', {
         yy: translate,
     },
     dayOfMonthOrdinalParse: /\d{1,2}-oji/,
-    ordinal: function (number) {
-        return number + '-oji';
-    },
+    ordinal: ordinal,
     week: {
         dow: 1, // Monday is the first day of the week.
         doy: 4, // The week that contains Jan 4th is the first week of the year.

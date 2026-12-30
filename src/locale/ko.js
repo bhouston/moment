@@ -5,6 +5,30 @@
 
 import moment from '../moment';
 
+function meridiem(hour, minute, isUpper) {
+    return hour < 12 ? '오전' : '오후';
+}
+
+function isPM(token) {
+    return token === '오후';
+}
+
+function ordinal(number, period) {
+    switch (period) {
+        case 'd':
+        case 'D':
+        case 'DDD':
+            return number + '일';
+        case 'M':
+            return number + '월';
+        case 'w':
+        case 'W':
+            return number + '주';
+        default:
+            return number;
+    }
+}
+
 export default moment.defineLocale('ko', {
     months: '1월_2월_3월_4월_5월_6월_7월_8월_9월_10월_11월_12월'.split('_'),
     monthsShort: '1월_2월_3월_4월_5월_6월_7월_8월_9월_10월_11월_12월'.split(
@@ -50,26 +74,8 @@ export default moment.defineLocale('ko', {
         yy: '%d년',
     },
     dayOfMonthOrdinalParse: /\d{1,2}(일|월|주)/,
-    ordinal: function (number, period) {
-        switch (period) {
-            case 'd':
-            case 'D':
-            case 'DDD':
-                return number + '일';
-            case 'M':
-                return number + '월';
-            case 'w':
-            case 'W':
-                return number + '주';
-            default:
-                return number;
-        }
-    },
+    ordinal: ordinal,
     meridiemParse: /오전|오후/,
-    isPM: function (token) {
-        return token === '오후';
-    },
-    meridiem: function (hour, minute, isUpper) {
-        return hour < 12 ? '오전' : '오후';
-    },
+    isPM: isPM,
+    meridiem: meridiem,
 });

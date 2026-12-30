@@ -4,10 +4,18 @@
 
 import moment from '../moment';
 
-var numbersPast =
-        'nolla yksi kaksi kolme neljä viisi kuusi seitsemän kahdeksan yhdeksän'.split(
-            ' '
-        ),
+const numbersPast = [
+        'nolla',
+        'yksi',
+        'kaksi',
+        'kolme',
+        'neljä',
+        'viisi',
+        'kuusi',
+        'seitsemän',
+        'kahdeksan',
+        'yhdeksän',
+    ],
     numbersFuture = [
         'nolla',
         'yhden',
@@ -16,9 +24,9 @@ var numbersPast =
         'neljän',
         'viiden',
         'kuuden',
-        numbersPast[7],
-        numbersPast[8],
-        numbersPast[9],
+        'seitsemän',
+        'kahdeksan',
+        'yhdeksän',
     ];
 function translate(number, withoutSuffix, key, isFuture) {
     var result = '';

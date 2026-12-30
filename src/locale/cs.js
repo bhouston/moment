@@ -35,7 +35,7 @@ var months = {
         /^(leden|únor|březen|duben|květen|červenec|července|červen|června|srpen|září|říjen|listopad|prosinec|led|úno|bře|dub|kvě|čvn|čvc|srp|zář|říj|lis|pro)/i;
 
 function plural(n) {
-    return n > 1 && n < 5 && ~~(n / 10) !== 1;
+    return n > 1 && n < 5 && Math.floor(n / 10) !== 1;
 }
 function translate(number, withoutSuffix, key, isFuture) {
     var result = number + ' ';
@@ -91,6 +91,41 @@ function translate(number, withoutSuffix, key, isFuture) {
     }
 }
 
+function nextWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[v neděli v] LT';
+        case 1:
+        case 2:
+            return '[v] dddd [v] LT';
+        case 3:
+            return '[ve středu v] LT';
+        case 4:
+            return '[ve čtvrtek v] LT';
+        case 5:
+            return '[v pátek v] LT';
+        case 6:
+            return '[v sobotu v] LT';
+    }
+}
+
+function lastWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[minulou neděli v] LT';
+        case 1:
+        case 2:
+            return '[minulé] dddd [v] LT';
+        case 3:
+            return '[minulou středu v] LT';
+        case 4:
+        case 5:
+            return '[minulý] dddd [v] LT';
+        case 6:
+            return '[minulou sobotu v] LT';
+    }
+}
+
 export default moment.defineLocale('cs', {
     months: months,
     monthsShort: monthsShort,
@@ -121,38 +156,11 @@ export default moment.defineLocale('cs', {
         sameDay: '[dnes v] LT',
         nextDay: '[zítra v] LT',
         nextWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[v neděli v] LT';
-                case 1:
-                case 2:
-                    return '[v] dddd [v] LT';
-                case 3:
-                    return '[ve středu v] LT';
-                case 4:
-                    return '[ve čtvrtek v] LT';
-                case 5:
-                    return '[v pátek v] LT';
-                case 6:
-                    return '[v sobotu v] LT';
-            }
+            return nextWeekFormat(this.day());
         },
         lastDay: '[včera v] LT',
         lastWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[minulou neděli v] LT';
-                case 1:
-                case 2:
-                    return '[minulé] dddd [v] LT';
-                case 3:
-                    return '[minulou středu v] LT';
-                case 4:
-                case 5:
-                    return '[minulý] dddd [v] LT';
-                case 6:
-                    return '[minulou sobotu v] LT';
-            }
+            return lastWeekFormat(this.day());
         },
         sameElse: 'L',
     },

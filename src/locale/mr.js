@@ -5,7 +5,7 @@
 
 import moment from '../moment';
 
-var symbolMap = {
+const symbolMap = {
         1: '१',
         2: '२',
         3: '३',
@@ -111,7 +111,44 @@ function relativeTimeMr(number, withoutSuffix, string, isFuture) {
                 break;
         }
     }
-    return output.replace(/%d/i, number);
+    return output.replace(/%d/i, String(number));
+}
+
+function meridiem(hour, minute, isLower) {
+    if (hour >= 0 && hour < 6) {
+        return 'पहाटे';
+    } else if (hour < 12) {
+        return 'सकाळी';
+    } else if (hour < 17) {
+        return 'दुपारी';
+    } else if (hour < 20) {
+        return 'सायंकाळी';
+    } else {
+        return 'रात्री';
+    }
+}
+
+function meridiemHour(hour, meridiem) {
+    if (hour === 12) {
+        hour = 0;
+    }
+    if (meridiem === 'पहाटे' || meridiem === 'सकाळी') {
+        return hour;
+    } else if (
+        meridiem === 'दुपारी' ||
+        meridiem === 'सायंकाळी' ||
+        meridiem === 'रात्री'
+    ) {
+        return hour >= 12 ? hour : hour + 12;
+    }
+}
+
+function toAsciiDigit(match) {
+    return numberMap[match];
+}
+
+function toLocalDigit(match) {
+    return symbolMap[match];
 }
 
 export default moment.defineLocale('mr', {
@@ -159,43 +196,14 @@ export default moment.defineLocale('mr', {
         yy: relativeTimeMr,
     },
     preparse: function (string) {
-        return string.replace(/[१२३४५६७८९०]/g, function (match) {
-            return numberMap[match];
-        });
+        return string.replace(/[१२३४५६७८९०]/g, toAsciiDigit);
     },
     postformat: function (string) {
-        return string.replace(/\d/g, function (match) {
-            return symbolMap[match];
-        });
+        return string.replace(/\d/g, toLocalDigit);
     },
     meridiemParse: /पहाटे|सकाळी|दुपारी|सायंकाळी|रात्री/,
-    meridiemHour: function (hour, meridiem) {
-        if (hour === 12) {
-            hour = 0;
-        }
-        if (meridiem === 'पहाटे' || meridiem === 'सकाळी') {
-            return hour;
-        } else if (
-            meridiem === 'दुपारी' ||
-            meridiem === 'सायंकाळी' ||
-            meridiem === 'रात्री'
-        ) {
-            return hour >= 12 ? hour : hour + 12;
-        }
-    },
-    meridiem: function (hour, minute, isLower) {
-        if (hour >= 0 && hour < 6) {
-            return 'पहाटे';
-        } else if (hour < 12) {
-            return 'सकाळी';
-        } else if (hour < 17) {
-            return 'दुपारी';
-        } else if (hour < 20) {
-            return 'सायंकाळी';
-        } else {
-            return 'रात्री';
-        }
-    },
+    meridiemHour: meridiemHour,
+    meridiem: meridiem,
     week: {
         dow: 0, // Sunday is the first day of the week.
         doy: 6, // The week that contains Jan 6th is the first week of the year.

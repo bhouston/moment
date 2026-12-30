@@ -16,13 +16,7 @@ var translator = {
         MM: ['mjesec', 'mjeseca', 'mjeseci'],
         yy: ['godina', 'godine', 'godina'],
     },
-    correctGrammaticalCase: function (number, wordKey) {
-        return number === 1
-            ? wordKey[0]
-            : number >= 2 && number <= 4
-              ? wordKey[1]
-              : wordKey[2];
-    },
+    correctGrammaticalCase: correctGrammaticalCase,
     translate: function (number, withoutSuffix, key) {
         var wordKey = translator.words[key];
         if (key.length === 1) {
@@ -36,6 +30,43 @@ var translator = {
         }
     },
 };
+
+function nextWeekFormat(day) {
+    switch (day) {
+        case 0:
+            return '[u] [nedjelju] [u] LT';
+        case 3:
+            return '[u] [srijedu] [u] LT';
+        case 6:
+            return '[u] [subotu] [u] LT';
+        case 1:
+        case 2:
+        case 4:
+        case 5:
+            return '[u] dddd [u] LT';
+    }
+}
+
+function lastWeekFormat(day) {
+    const lastWeekDays = [
+        '[prošle] [nedjelje] [u] LT',
+        '[prošlog] [ponedjeljka] [u] LT',
+        '[prošlog] [utorka] [u] LT',
+        '[prošle] [srijede] [u] LT',
+        '[prošlog] [četvrtka] [u] LT',
+        '[prošlog] [petka] [u] LT',
+        '[prošle] [subote] [u] LT',
+    ];
+    return lastWeekDays[day];
+}
+
+function correctGrammaticalCase(number, wordKey) {
+    return number === 1
+        ? wordKey[0]
+        : number >= 2 && number <= 4
+          ? wordKey[1]
+          : wordKey[2];
+}
 
 export default moment.defineLocale('me', {
     months: 'januar_februar_mart_april_maj_jun_jul_avgust_septembar_oktobar_novembar_decembar'.split(
@@ -63,32 +94,11 @@ export default moment.defineLocale('me', {
         nextDay: '[sjutra u] LT',
 
         nextWeek: function () {
-            switch (this.day()) {
-                case 0:
-                    return '[u] [nedjelju] [u] LT';
-                case 3:
-                    return '[u] [srijedu] [u] LT';
-                case 6:
-                    return '[u] [subotu] [u] LT';
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                    return '[u] dddd [u] LT';
-            }
+            return nextWeekFormat(this.day());
         },
         lastDay: '[juče u] LT',
         lastWeek: function () {
-            var lastWeekDays = [
-                '[prošle] [nedjelje] [u] LT',
-                '[prošlog] [ponedjeljka] [u] LT',
-                '[prošlog] [utorka] [u] LT',
-                '[prošle] [srijede] [u] LT',
-                '[prošlog] [četvrtka] [u] LT',
-                '[prošlog] [petka] [u] LT',
-                '[prošle] [subote] [u] LT',
-            ];
-            return lastWeekDays[this.day()];
+            return lastWeekFormat(this.day());
         },
         sameElse: 'L',
     },
