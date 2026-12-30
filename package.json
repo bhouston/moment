@@ -38,6 +38,8 @@
     },
     "packageManager": "pnpm@11.22.0",
     "scripts": {
+        "vsc": "vsc",
+        "verify": "vsc",
         "benchmark": "node scripts/benchmark.js",
         "build": "node scripts/build.js",
         "build:custom": "node scripts/build.js --locales",
@@ -92,7 +94,8 @@
         "typescript4": "npm:typescript@^4.9.5",
         "typescript5": "npm:typescript@^5.9.3",
         "typescript6": "npm:typescript@^6.0.3",
-        "uglify-js": "^3.19.3"
+        "uglify-js": "^3.19.3",
+        "verifyscript": "0.0.24"
     },
     "files": [
         "dist/",

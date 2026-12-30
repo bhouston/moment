@@ -1,11 +1,10 @@
 # VerifyScript contracts
 
 This branch adds [VerifyScript](https://verifyscript.org) contracts to the
-calculations and locales of Moment.js. Check them with the release that the
-study used:
+calculations and locales of Moment.js.
 
 ```sh
-npx verifyscript@0.0.22 check --isolated $(grep -rl '@ensures' src)
+pnpm verify
 ```
 
 Expected result: 393 verified functions and no diagnostics.
