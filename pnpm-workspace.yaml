@@ -1,4 +1,5 @@
 minimumReleaseAgeExclude:
-  - '@verifyscript/core@0.0.24'
-  - '@verifyscript/ir@0.0.24'
-  - verifyscript@0.0.24
+  - verifyscript
+  - '@verifyscript/*'
+  - '@clidoc/*'
+  - yargs-file-commands
