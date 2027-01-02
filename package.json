@@ -95,7 +95,7 @@
         "typescript5": "npm:typescript@^5.9.3",
         "typescript6": "npm:typescript@^6.0.3",
         "uglify-js": "^3.19.3",
-        "verifyscript": "0.0.24"
+        "verifyscript": "0.0.26"
     },
     "files": [
         "dist/",
